@@ -2,6 +2,9 @@
 
 Pipeline completo em arquitetura Medalhão (Landing → Bronze → Silver → Gold) construído no **Databricks Free Edition** com **Unity Catalog**, orquestrado via **Databricks Asset Bundles (`databricks.yml`)**, usando a API pública de Agregados do IBGE (Tabela **9397**).
 
+> **Painel Interativo:** [Abrir apresentação interativa no navegador (GitHub Pages)](https://victorpvss.github.io/lakehouse-esgotamento-como-os-moradores-brasileiros-descartam-esgoto/)  
+> *(Caso prefira rodar offline após clonar o repositório, basta abrir o arquivo [`docs/index.html`](./docs/index.html) direto no navegador — ele traz filtros por região e ordenação das 27 UFs sobre o snapshot consolidado da camada Gold.)*
+
 ---
 
 ## 1. A API e a Pergunta de Negócio
@@ -94,21 +97,59 @@ Baseadas na inspeção real dos dados da API 9397:
 
 ---
 
-## 6. Como Executar via Databricks CLI (Bundle)
+## 6. Estrutura do Repositório
 
+```text
+.
+├── databricks.yml                 # Definição do Asset Bundle e do Job (11 tasks)
+├── notebooks/
+│   ├── bronze_ingestao.py         # Extração parametrizada da API IBGE + Auto Loader (Bronze)
+│   ├── 03_silver.py               # Contrato explícito, 3 regras de Data Quality e MERGE
+│   └── 04_gold.sql                # Criação das 3 tabelas Gold e reconciliação (assert_true)
+├── docs/
+│   ├── index.html                 # Painel interativo standalone (GitHub Pages / uso local)
+│   └── charts/                    # Gráficos SVG gerados a partir das tabelas Gold
+├── ANALISE.md                     # Interpretação detalhada dos resultados da camada Gold
+├── SPEC.md                        # Especificação técnica completa e SQLs de conferência
+└── README.md                      # Visão geral, decisões e guia de execução
+```
+
+---
+
+## 7. Como Executar do Zero (Databricks + VS Code + CLI)
+
+### Pré-requisitos
+- Conta no **Databricks Free Edition** (com Unity Catalog habilitado).
+- **Git** instalado e **Databricks CLI (`>= 0.218`)** instalada (no Windows: `winget install Databricks.DatabricksCLI`).
+
+### Passo a passo
 ```powershell
-# 1. Autenticar (uma vez)
+# 1. Clonar o repositório e entrar na pasta
+git clone https://github.com/Victorpvss/lakehouse-esgotamento-como-os-moradores-brasileiros-descartam-esgoto.git
+cd lakehouse-esgotamento-como-os-moradores-brasileiros-descartam-esgoto
+
+# 2. Autenticar a Databricks CLI no seu workspace (o nome do perfil fica a seu critério)
 databricks auth login --host https://<seu-workspace>.cloud.databricks.com --profile lakehouse
 
-# 2. Validar e publicar o bundle
+# 3. Validar e publicar o Asset Bundle (cria o Job e envia os notebooks)
 databricks bundle validate -p lakehouse
 databricks bundle deploy -p lakehouse
 
-# 3. Primeira carga completa (extraindo da API IBGE)
+# 4. Primeira carga completa (extrai da API do IBGE para Landing -> Bronze -> Silver -> Gold)
 databricks bundle run pipeline_esgotamento -p lakehouse --params ano=2022,extrair=sim
 
-# 4. Reexecução idempotente (lendo landing existente)
+# 5. Reexecução idempotente (lê a landing existente; MERGE altera 0 linhas)
 databricks bundle run pipeline_esgotamento -p lakehouse --params ano=2022,extrair=nao
 ```
 
-Consulte também a especificação técnica detalhada em [SPEC.md](./SPEC.md).
+> **Nota sobre catálogo no Free Edition:** os notebooks utilizam o catálogo próprio `saneamento` (`CREATE CATALOG IF NOT EXISTS saneamento`). Caso o seu workspace gratuito não permita criar novos catálogos, substitua `saneamento.` por `workspace.` nos três notebooks antes do `deploy`.
+
+### Conferência rápida pós-execução (SQL Editor)
+```sql
+SELECT esgotamento_adequacao, sum(moradores) AS moradores
+FROM saneamento.gold.esgotamento_por_uf
+GROUP BY esgotamento_adequacao
+ORDER BY moradores DESC;
+```
+
+Consulte também a especificação técnica completa e todos os SQLs de reconciliação entre camadas em [SPEC.md](./SPEC.md).
