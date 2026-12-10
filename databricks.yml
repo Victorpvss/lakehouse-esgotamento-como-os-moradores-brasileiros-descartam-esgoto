@@ -1,0 +1,99 @@
+bundle:
+  name: lakehouse-esgotamento-ibge
+
+resources:
+  jobs:
+    pipeline_esgotamento:
+      name: pipeline_esgotamento
+      max_concurrent_runs: 1
+      parameters:
+        - name: ano
+          default: "2022"
+        - name: extrair
+          default: "nao"
+      tasks:
+        - task_key: bronze_norte
+          notebook_task:
+            notebook_path: ./notebooks/bronze_ingestao.py
+            base_parameters:
+              regiao: norte
+
+        - task_key: bronze_nordeste
+          notebook_task:
+            notebook_path: ./notebooks/bronze_ingestao.py
+            base_parameters:
+              regiao: nordeste
+
+        - task_key: bronze_sudeste
+          notebook_task:
+            notebook_path: ./notebooks/bronze_ingestao.py
+            base_parameters:
+              regiao: sudeste
+
+        - task_key: bronze_sul
+          notebook_task:
+            notebook_path: ./notebooks/bronze_ingestao.py
+            base_parameters:
+              regiao: sul
+
+        - task_key: bronze_centro_oeste
+          notebook_task:
+            notebook_path: ./notebooks/bronze_ingestao.py
+            base_parameters:
+              regiao: centro_oeste
+
+        # Todas as regiões fazem MERGE na mesma tabela Silver: rodar em sequência evita ConcurrentAppendException
+        - task_key: silver_norte
+          depends_on:
+            - task_key: bronze_norte
+          notebook_task:
+            notebook_path: ./notebooks/03_silver.py
+            base_parameters:
+              regiao: norte
+
+        - task_key: silver_nordeste
+          depends_on:
+            - task_key: bronze_nordeste
+            - task_key: silver_norte
+          notebook_task:
+            notebook_path: ./notebooks/03_silver.py
+            base_parameters:
+              regiao: nordeste
+
+        - task_key: silver_sudeste
+          depends_on:
+            - task_key: bronze_sudeste
+            - task_key: silver_nordeste
+          notebook_task:
+            notebook_path: ./notebooks/03_silver.py
+            base_parameters:
+              regiao: sudeste
+
+        - task_key: silver_sul
+          depends_on:
+            - task_key: bronze_sul
+            - task_key: silver_sudeste
+          notebook_task:
+            notebook_path: ./notebooks/03_silver.py
+            base_parameters:
+              regiao: sul
+
+        - task_key: silver_centro_oeste
+          depends_on:
+            - task_key: bronze_centro_oeste
+            - task_key: silver_sul
+          notebook_task:
+            notebook_path: ./notebooks/03_silver.py
+            base_parameters:
+              regiao: centro_oeste
+
+        - task_key: gold
+          depends_on:
+            - task_key: silver_centro_oeste
+          notebook_task:
+            notebook_path: ./notebooks/04_gold.sql
+
+targets:
+  dev:
+    mode: development
+    default: true
