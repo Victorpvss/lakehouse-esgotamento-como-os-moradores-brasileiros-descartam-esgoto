@@ -1,30 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="295" viewBox="0 0 820 295" font-family="Segoe UI, Arial, sans-serif">
-<rect width="820" height="295" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
-<text x="28" y="34" font-size="16" font-weight="700" fill="#0f172a">Desigualdade Racial: % com Esgotamento Adequado por Cor ou Raça (Brasil)</text>
-<text x="28" y="54" font-size="12" fill="#475569">Fonte: saneamento.gold.esgotamento_por_cor_raca (categorias declaradas no Censo 2022)</text>
-<text x="28" y="103" font-size="13" font-weight="600" fill="#1e293b">Amarela</text>
-<rect x="130" y="87" width="480" height="22" rx="4" fill="#f1f5f9"/>
-<rect x="130" y="87" width="408.7" height="22" rx="4" fill="#0ea5e9"/>
-<text x="622" y="103" font-size="12" font-weight="700" fill="#0f172a">85.14%</text>
-<text x="680" y="103" font-size="11" fill="#64748b">(720.140 / 845.845)</text>
-<text x="28" y="141" font-size="13" font-weight="600" fill="#1e293b">Branca</text>
-<rect x="130" y="125" width="480" height="22" rx="4" fill="#f1f5f9"/>
-<rect x="130" y="125" width="340.4" height="22" rx="4" fill="#0ea5e9"/>
-<text x="622" y="141" font-size="12" font-weight="700" fill="#0f172a">70.91%</text>
-<text x="680" y="141" font-size="11" fill="#64748b">(62.317.034 / 87.880.356)</text>
-<text x="28" y="179" font-size="13" font-weight="600" fill="#1e293b">Preta</text>
-<rect x="130" y="163" width="480" height="22" rx="4" fill="#f1f5f9"/>
-<rect x="130" y="163" width="303.3" height="22" rx="4" fill="#0ea5e9"/>
-<text x="622" y="179" font-size="12" font-weight="700" fill="#0f172a">63.20%</text>
-<text x="680" y="179" font-size="11" fill="#64748b">(12.966.098 / 20.517.410)</text>
-<text x="28" y="217" font-size="13" font-weight="600" fill="#1e293b">Parda</text>
-<rect x="130" y="201" width="480" height="22" rx="4" fill="#f1f5f9"/>
-<rect x="130" y="201" width="262.4" height="22" rx="4" fill="#f59e0b"/>
-<text x="622" y="217" font-size="12" font-weight="700" fill="#0f172a">54.67%</text>
-<text x="680" y="217" font-size="11" fill="#64748b">(50.089.078 / 91.613.309)</text>
-<text x="28" y="255" font-size="13" font-weight="600" fill="#1e293b">Indígena</text>
-<rect x="130" y="239" width="480" height="22" rx="4" fill="#f1f5f9"/>
-<rect x="130" y="239" width="89.9" height="22" rx="4" fill="#ef4444"/>
-<text x="622" y="255" font-size="12" font-weight="700" fill="#0f172a">18.74%</text>
-<text x="680" y="255" font-size="11" fill="#64748b">(228.388 / 1.218.936)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="310" viewBox="0 0 860 310" font-family="Segoe UI, Arial, sans-serif">
+<rect width="860" height="310" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="28" y="34" font-size="16" font-weight="700" fill="#0f172a">Desigualdade por Cor ou Raça: Rede vs. Adequação Sanitária (Brasil · Censo 2022)</text>
+<text x="28" y="54" font-size="12" fill="#475569">Denominador: 202.075.856 moradores com cor ou raça declarada (exclui 7.164 sem declaração)</text>
+<rect x="28" y="68" width="12" height="12" rx="2" fill="#0284c7"/><text x="46" y="78" font-size="12" fill="#334155">Cobertura por Rede (%)</text>
+<rect x="210" y="68" width="12" height="12" rx="2" fill="#7dd3fc"/><text x="228" y="78" font-size="12" fill="#334155">Fossa séptica não ligada à rede (soma = Adequação Sanitária %)</text>
+<text x="28" y="116" font-size="13" font-weight="600" fill="#1e293b">Amarela</text>
+<rect x="125" y="100" width="430" height="22" rx="3" fill="#f1f5f9"/>
+<rect x="125" y="100" width="366.1" height="22" fill="#0284c7"/>
+<rect x="491.1" y="100" width="28.6" height="22" fill="#7dd3fc"/>
+<text x="568" y="116" font-size="12" font-weight="700" fill="#0f172a">Rede 85.14% | Adeq. 91.79%</text>
+<text x="748" y="116" font-size="11" fill="#64748b">n=845.845</text>
+<text x="28" y="154" font-size="13" font-weight="600" fill="#1e293b">Branca</text>
+<rect x="125" y="138" width="430" height="22" rx="3" fill="#f1f5f9"/>
+<rect x="125" y="138" width="304.9" height="22" fill="#0284c7"/>
+<rect x="429.9" y="138" width="54.3" height="22" fill="#7dd3fc"/>
+<text x="568" y="154" font-size="12" font-weight="700" fill="#0f172a">Rede 70.91% | Adeq. 83.54%</text>
+<text x="748" y="154" font-size="11" fill="#64748b">n=87.880.356</text>
+<text x="28" y="192" font-size="13" font-weight="600" fill="#1e293b">Preta</text>
+<rect x="125" y="176" width="430" height="22" rx="3" fill="#f1f5f9"/>
+<rect x="125" y="176" width="271.8" height="22" fill="#0284c7"/>
+<rect x="396.8" y="176" width="50.7" height="22" fill="#7dd3fc"/>
+<text x="568" y="192" font-size="12" font-weight="700" fill="#0f172a">Rede 63.20% | Adeq. 74.99%</text>
+<text x="748" y="192" font-size="11" fill="#64748b">n=20.517.410</text>
+<text x="28" y="230" font-size="13" font-weight="600" fill="#1e293b">Parda</text>
+<rect x="125" y="214" width="430" height="22" rx="3" fill="#f1f5f9"/>
+<rect x="125" y="214" width="235.1" height="22" fill="#0284c7"/>
+<rect x="360.1" y="214" width="61.1" height="22" fill="#7dd3fc"/>
+<text x="568" y="230" font-size="12" font-weight="700" fill="#0f172a">Rede 54.67% | Adeq. 68.88%</text>
+<text x="748" y="230" font-size="11" fill="#64748b">n=91.613.309</text>
+<text x="28" y="268" font-size="13" font-weight="600" fill="#1e293b">Indígena</text>
+<rect x="125" y="252" width="430" height="22" rx="3" fill="#f1f5f9"/>
+<rect x="125" y="252" width="80.6" height="22" fill="#0284c7"/>
+<rect x="205.6" y="252" width="48.1" height="22" fill="#7dd3fc"/>
+<text x="568" y="268" font-size="12" font-weight="700" fill="#0f172a">Rede 18.74% | Adeq. 29.92%</text>
+<text x="748" y="268" font-size="11" fill="#64748b">n=1.218.936</text>
 </svg>

@@ -1,57 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="820" height="330" viewBox="0 0 820 330" font-family="Segoe UI, Arial, sans-serif">
-<rect width="820" height="330" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
-<text x="28" y="34" font-size="16" font-weight="700" fill="#0f172a">Esgotamento Sanitário por Grande Região (% dos moradores · Censo 2022)</text>
-<text x="28" y="54" font-size="12" fill="#475569">Fonte: saneamento.gold.esgotamento_por_uf (IBGE Tabela 9397 · 202.083.020 moradores)</text>
-<rect x="28" y="70" width="12" height="12" rx="2" fill="#10b981"/>
-<text x="46" y="80" font-size="12" fill="#334155">Adequado</text>
-<rect x="158" y="70" width="12" height="12" rx="2" fill="#f59e0b"/>
-<text x="176" y="80" font-size="12" fill="#334155">Semiadequado</text>
-<rect x="288" y="70" width="12" height="12" rx="2" fill="#ef4444"/>
-<text x="306" y="80" font-size="12" fill="#334155">Precário</text>
-<rect x="418" y="70" width="12" height="12" rx="2" fill="#64748b"/>
-<text x="436" y="80" font-size="12" fill="#334155">Sem banheiro</text>
-<text x="28" y="124" font-size="13" font-weight="600" fill="#1e293b">Sudeste</text>
-<rect x="155.0" y="105" width="482.2" height="28" fill="#10b981"/>
-<text x="396.1" y="123" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">86.1%</text>
-<rect x="637.2" y="105" width="25.9" height="28" fill="#f59e0b"/>
-<rect x="663.1" y="105" width="51.7" height="28" fill="#ef4444"/>
-<text x="688.9" y="123" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">9.2%</text>
-<rect x="714.8" y="105" width="0.2" height="28" fill="#64748b"/>
-<text x="727" y="124" font-size="12" font-weight="600" fill="#0f172a">86.1% adeq.</text>
-<text x="28" y="166" font-size="13" font-weight="600" fill="#1e293b">Sul</text>
-<rect x="155.0" y="147" width="352.2" height="28" fill="#10b981"/>
-<text x="331.1" y="165" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">62.9%</text>
-<rect x="507.2" y="147" width="117.4" height="28" fill="#f59e0b"/>
-<text x="565.9" y="165" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">21.0%</text>
-<rect x="624.6" y="147" width="90.2" height="28" fill="#ef4444"/>
-<text x="669.7" y="165" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">16.1%</text>
-<rect x="714.8" y="147" width="0.2" height="28" fill="#64748b"/>
-<text x="727" y="166" font-size="12" font-weight="600" fill="#0f172a">62.9% adeq.</text>
-<text x="28" y="208" font-size="13" font-weight="600" fill="#1e293b">Centro-Oeste</text>
-<rect x="155.0" y="189" width="296.6" height="28" fill="#10b981"/>
-<text x="303.3" y="207" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">53.0%</text>
-<rect x="451.6" y="189" width="114.3" height="28" fill="#f59e0b"/>
-<text x="508.8" y="207" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">20.4%</text>
-<rect x="565.9" y="189" width="147.8" height="28" fill="#ef4444"/>
-<text x="639.8" y="207" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">26.4%</text>
-<rect x="713.8" y="189" width="1.2" height="28" fill="#64748b"/>
-<text x="727" y="208" font-size="12" font-weight="600" fill="#0f172a">53.0% adeq.</text>
-<text x="28" y="250" font-size="13" font-weight="600" fill="#1e293b">Nordeste</text>
-<rect x="155.0" y="231" width="230.7" height="28" fill="#10b981"/>
-<text x="270.3" y="249" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">41.2%</text>
-<rect x="385.7" y="231" width="94.8" height="28" fill="#f59e0b"/>
-<text x="433.0" y="249" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">16.9%</text>
-<rect x="480.4" y="231" width="225.7" height="28" fill="#ef4444"/>
-<text x="593.3" y="249" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">40.3%</text>
-<rect x="706.1" y="231" width="8.9" height="28" fill="#64748b"/>
-<text x="727" y="250" font-size="12" font-weight="600" fill="#0f172a">41.2% adeq.</text>
-<text x="28" y="292" font-size="13" font-weight="600" fill="#1e293b">Norte</text>
-<rect x="155.0" y="273" width="127.7" height="28" fill="#10b981"/>
-<text x="218.8" y="291" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">22.8%</text>
-<rect x="282.7" y="273" width="131.8" height="28" fill="#f59e0b"/>
-<text x="348.6" y="291" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">23.5%</text>
-<rect x="414.5" y="273" width="293.0" height="28" fill="#ef4444"/>
-<text x="561.0" y="291" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">52.3%</text>
-<rect x="707.5" y="273" width="7.5" height="28" fill="#64748b"/>
-<text x="727" y="292" font-size="12" font-weight="600" fill="#0f172a">22.8% adeq.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="340" viewBox="0 0 860 340" font-family="Segoe UI, Arial, sans-serif">
+<rect width="860" height="340" rx="10" fill="#ffffff" stroke="#e2e8f0"/>
+<text x="28" y="34" font-size="16" font-weight="700" fill="#0f172a">Cobertura por Rede vs. Adequação Sanitária por Região (% · Censo 2022)</text>
+<text x="28" y="54" font-size="12" fill="#475569">Fonte: saneamento.gold.indicadores_por_uf · Denominador: 202.083.020 moradores</text>
+<rect x="28" y="70" width="12" height="12" rx="2" fill="#10b981"/><text x="46" y="80" font-size="12" fill="#334155">Rede (72110+72111)</text>
+<rect x="180" y="70" width="12" height="12" rx="2" fill="#0ea5e9"/><text x="198" y="80" font-size="12" fill="#334155">Fossa séptica s/ rede (72112)</text>
+<rect x="385" y="70" width="12" height="12" rx="2" fill="#ef4444"/><text x="403" y="80" font-size="12" fill="#334155">Precário</text>
+<rect x="475" y="70" width="12" height="12" rx="2" fill="#64748b"/><text x="493" y="80" font-size="12" fill="#334155">Sem banheiro</text>
+<text x="28" y="124" font-size="13" font-weight="600" fill="#1e293b">Sudeste (84,4M)</text>
+<rect x="165.0" y="105" width="439.2" height="28" fill="#10b981"/>
+<text x="384.6" y="123" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">86.1%</text>
+<rect x="604.2" y="105" width="23.6" height="28" fill="#0ea5e9"/>
+<rect x="627.7" y="105" width="47.1" height="28" fill="#ef4444"/>
+<text x="651.3" y="123" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">9.2%</text>
+<rect x="674.8" y="105" width="0.2" height="28" fill="#64748b"/>
+<text x="688" y="124" font-size="12" font-weight="600" fill="#0f172a">Rede 86.1% | Adeq. 90.7%</text>
+<text x="28" y="166" font-size="13" font-weight="600" fill="#1e293b">Sul (29,8M)</text>
+<rect x="165.0" y="147" width="320.7" height="28" fill="#10b981"/>
+<text x="325.4" y="165" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">62.9%</text>
+<rect x="485.7" y="147" width="106.9" height="28" fill="#0ea5e9"/>
+<text x="539.2" y="165" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">21.0%</text>
+<rect x="592.7" y="147" width="82.2" height="28" fill="#ef4444"/>
+<text x="633.8" y="165" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">16.1%</text>
+<rect x="674.8" y="147" width="0.2" height="28" fill="#64748b"/>
+<text x="688" y="166" font-size="12" font-weight="600" fill="#0f172a">Rede 62.9% | Adeq. 83.8%</text>
+<text x="28" y="208" font-size="13" font-weight="600" fill="#1e293b">Centro-Oeste (16,2M)</text>
+<rect x="165.0" y="189" width="270.1" height="28" fill="#10b981"/>
+<text x="300.1" y="207" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">53.0%</text>
+<rect x="435.1" y="189" width="104.1" height="28" fill="#0ea5e9"/>
+<text x="487.2" y="207" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">20.4%</text>
+<rect x="539.2" y="189" width="134.6" height="28" fill="#ef4444"/>
+<text x="606.6" y="207" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">26.4%</text>
+<rect x="673.9" y="189" width="1.1" height="28" fill="#64748b"/>
+<text x="688" y="208" font-size="12" font-weight="600" fill="#0f172a">Rede 53.0% | Adeq. 73.4%</text>
+<text x="28" y="250" font-size="13" font-weight="600" fill="#1e293b">Nordeste (54,5M)</text>
+<rect x="165.0" y="231" width="210.1" height="28" fill="#10b981"/>
+<text x="270.0" y="249" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">41.2%</text>
+<rect x="375.1" y="231" width="86.3" height="28" fill="#0ea5e9"/>
+<text x="418.2" y="249" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">16.9%</text>
+<rect x="461.4" y="231" width="205.5" height="28" fill="#ef4444"/>
+<text x="564.1" y="249" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">40.3%</text>
+<rect x="666.9" y="231" width="8.1" height="28" fill="#64748b"/>
+<text x="688" y="250" font-size="12" font-weight="600" fill="#0f172a">Rede 41.2% | Adeq. 58.1%</text>
+<text x="28" y="292" font-size="13" font-weight="600" fill="#1e293b">Norte (17,3M)</text>
+<rect x="165.0" y="273" width="116.3" height="28" fill="#10b981"/>
+<text x="223.1" y="291" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">22.8%</text>
+<rect x="281.3" y="273" width="120.1" height="28" fill="#0ea5e9"/>
+<text x="341.3" y="291" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">23.5%</text>
+<rect x="401.3" y="273" width="266.8" height="28" fill="#ef4444"/>
+<text x="534.8" y="291" font-size="11" font-weight="700" text-anchor="middle" fill="#ffffff">52.3%</text>
+<rect x="668.2" y="273" width="6.8" height="28" fill="#64748b"/>
+<text x="688" y="292" font-size="12" font-weight="600" fill="#0f172a">Rede 22.8% | Adeq. 46.3%</text>
 </svg>
