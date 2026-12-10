@@ -12,11 +12,10 @@
       --text: #0f172a;
       --muted: #475569;
       --primary: #0284c7;
-      --adequado: #10b981;
-      --semiadequado: #f59e0b;
+      --rede: #10b981;
+      --fossa: #0ea5e9;
       --precario: #ef4444;
       --sem-banheiro: #64748b;
-      --banh-1: #0ea5e9;
     }
     * { box-sizing: border-box; }
     body {
@@ -27,140 +26,48 @@
       color: var(--text);
       line-height: 1.5;
     }
-    .container { max-width: 1100px; margin: 0 auto; }
+    .container { max-width: 1120px; margin: 0 auto; }
     header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 12px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 20px;
     }
-    .eyebrow {
-      margin: 0 0 4px;
-      font-size: 12px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-    }
+    .eyebrow { margin: 0 0 4px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
     h1 { margin: 0 0 4px; font-size: 24px; line-height: 1.25; }
     .subtitle { margin: 0; font-size: 14px; color: var(--muted); }
     .badge {
-      display: inline-block;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 12px;
-      color: var(--muted);
+      display: inline-block; padding: 6px 12px; border-radius: 999px; background: var(--card);
+      border: 1px solid var(--border); font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted);
     }
-    .kpis {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    .kpi {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-    }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
     .kpi-label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
     .kpi-val { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
     .kpi-sub { font-size: 12px; color: var(--muted); font-family: ui-monospace, monospace; }
-    .c-adeq { color: var(--adequado); }
-    .c-semi { color: var(--semiadequado); }
+    .c-rede { color: var(--rede); }
+    .c-fossa { color: var(--fossa); }
     .c-prec { color: var(--precario); }
-    nav.tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      white-space: nowrap;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 18px;
-    }
+    nav.tabs { display: flex; gap: 8px; overflow-x: auto; white-space: nowrap; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
     .tab-btn {
-      appearance: none;
-      background: none;
-      border: none;
-      border-bottom: 2px solid transparent;
-      padding: 10px 14px;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--muted);
-      cursor: pointer;
+      appearance: none; background: none; border: none; border-bottom: 2px solid transparent;
+      padding: 10px 14px; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer;
     }
-    .tab-btn.active {
-      color: var(--primary);
-      border-bottom-color: var(--primary);
-    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 16px;
-      margin-bottom: 16px;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px 18px;
-      margin-bottom: 16px;
-    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
     .card h2, .card h3 { margin: 0 0 4px; font-size: 16px; }
     .card-desc { margin: 0 0 12px; font-size: 12px; color: var(--muted); }
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 12px; }
     .legend span { display: inline-flex; align-items: center; gap: 6px; }
     .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
     .bar-row { margin-bottom: 12px; }
-    .bar-head {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-      margin-bottom: 4px;
-    }
+    .bar-head { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; margin-bottom: 4px; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .stack {
-      display: flex;
-      width: 100%;
-      height: 20px;
-      border-radius: 6px;
-      overflow: hidden;
-      background: #f1f5f9;
-      border: 1px solid var(--border);
-    }
+    .stack { display: flex; width: 100%; height: 20px; border-radius: 6px; overflow: hidden; background: #f1f5f9; border: 1px solid var(--border); }
     .stack-sm { height: 12px; border-radius: 4px; }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-    select {
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 12px;
-    }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    select { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 12px; }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
@@ -170,15 +77,8 @@
     ul.insights li { margin-bottom: 6px; }
     ul.insights strong { color: var(--text); }
     footer {
-      margin-top: 24px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--muted);
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
+      margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--border);
+      font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
     }
     a { color: var(--primary); text-decoration: none; }
     a:hover { text-decoration: underline; }
@@ -189,32 +89,32 @@
     <header>
       <div>
         <p class="eyebrow">Camada Gold · Databricks Lakehouse · IBGE Tabela 9397 (Censo 2022)</p>
-        <h1>Como os moradores brasileiros descartam o esgoto de casa</h1>
-        <p class="subtitle">202.083.020 moradores em domicílios particulares permanentes ocupados · 27 UFs · 5 Grandes Regiões</p>
+        <h1>Cobertura por Rede vs. Adequação Sanitária no Brasil</h1>
+        <p class="subtitle">Denominador oficial: 202.083.020 moradores · 27 UFs · 5 Grandes Regiões</p>
       </div>
-      <span class="badge">Reconciliação Silver → Gold: 0 divergência</span>
+      <span class="badge">Staging validado (FULL OUTER JOIN)</span>
     </header>
 
     <section class="kpis">
       <div class="kpi">
-        <div class="kpi-label">Esgotamento Adequado</div>
-        <div class="kpi-val c-adeq">62,51%</div>
-        <div class="kpi-sub">126.325.822 moradores</div>
+        <div class="kpi-label">Cobertura por Rede (72110 + 72111)</div>
+        <div class="kpi-val c-rede">62,51%</div>
+        <div class="kpi-sub">126.325.822 / 202.083.020</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Semiadequado (Fossa Séptica s/ Rede)</div>
-        <div class="kpi-val c-semi">13,23%</div>
-        <div class="kpi-sub">26.726.877 moradores</div>
+        <div class="kpi-label">Adequação Sanitária (Rede + Fossa 72112)</div>
+        <div class="kpi-val c-fossa">75,74%</div>
+        <div class="kpi-sub">153.052.699 / 202.083.020</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Precário (Fossa Rudimentar, Vala, Rio)</div>
-        <div class="kpi-val c-prec">23,68%</div>
-        <div class="kpi-sub">47.847.972 moradores</div>
+        <div class="kpi-label">Fossa Séptica s/ Rede (72112)</div>
+        <div class="kpi-val">13,23%</div>
+        <div class="kpi-sub">26.726.877 / 202.083.020</div>
       </div>
       <div class="kpi">
-        <div class="kpi-label">Sem Banheiro nem Sanitário</div>
-        <div class="kpi-val">0,59%</div>
-        <div class="kpi-sub">1.182.349 moradores</div>
+        <div class="kpi-label">Déficit Direto (Precário + Sem Banheiro)</div>
+        <div class="kpi-val c-prec">24,26%</div>
+        <div class="kpi-sub">49.030.321 / 202.083.020</div>
       </div>
     </section>
 
@@ -222,17 +122,17 @@
       <button class="tab-btn active" data-tab="visao-geral">1. Brasil &amp; Regiões</button>
       <button class="tab-btn" data-tab="ranking-ufs">2. Ranking das 27 UFs</button>
       <button class="tab-btn" data-tab="cor-raca">3. Desigualdade por Cor/Raça</button>
-      <button class="tab-btn" data-tab="banheiros">4. Banheiros &amp; Síntese</button>
+      <button class="tab-btn" data-tab="banheiros">4. Banheiros &amp; Limites</button>
     </nav>
 
     <section id="tab-visao-geral" class="tab-panel active">
       <div class="grid-2">
         <div class="card">
           <h2>Composição por Grande Região (%)</h2>
-          <p class="card-desc">Sudeste (86,11%) vs. Norte (22,80%) em coleta adequada</p>
+          <p class="card-desc">Denominador por região informado entre parênteses</p>
           <div class="legend">
-            <span><i class="dot" style="background:var(--adequado)"></i>Adequado</span>
-            <span><i class="dot" style="background:var(--semiadequado)"></i>Semiadequado</span>
+            <span><i class="dot" style="background:var(--rede)"></i>Rede (72110+72111)</span>
+            <span><i class="dot" style="background:var(--fossa)"></i>Fossa séptica s/ rede (72112)</span>
             <span><i class="dot" style="background:var(--precario)"></i>Precário</span>
             <span><i class="dot" style="background:var(--sem-banheiro)"></i>Sem banheiro</span>
           </div>
@@ -241,17 +141,16 @@
 
         <div class="card">
           <h2>Descarte por Tipo Específico (Brasil)</h2>
-          <p class="card-desc">Fossa rudimentar/buraco atinge quase 1 em cada 5 brasileiros (19,44%)</p>
+          <p class="card-desc">Denominador: 202.083.020 moradores</p>
           <div id="tipos-bars"></div>
         </div>
       </div>
 
       <div class="card">
-        <h3>Leitura Analítica · O Contraste Regional</h3>
+        <h3>Leitura Analítica · Por que separar os dois indicadores</h3>
         <ul class="insights">
-          <li><strong>Abismo estrutural entre regiões:</strong> enquanto 86,11% dos moradores do Sudeste vivem em domicílios com esgotamento adequado, no Norte são apenas 22,80% — mais da metade da população nortista (52,32%) utiliza soluções precárias.</li>
-          <li><strong>Peso da fossa rudimentar:</strong> isoladamente, a <em>fossa rudimentar ou buraco</em> responde por 39,29 milhões de moradores (19,44%), sendo o segundo destino mais comum no país atrás apenas da rede geral/pluvial.</li>
-          <li><strong>Peculiaridade do Sul:</strong> o Sul tem 62,89% adequado, mas apresenta o segundo maior uso de <em>fossa séptica não ligada à rede</em> (20,97%), puxado por Santa Catarina (35,65%).</li>
+          <li><strong>Sul e Norte mostram o peso da fossa séptica:</strong> no Sul, a cobertura por rede é de 62,89%, mas a adequação sanitária chega a 83,85% (+20,97 p.p. via fossa séptica não ligada à rede). No Norte, vai de 22,80% (rede) para 46,34% (adequação).</li>
+          <li><strong>Fossa rudimentar ou buraco (`72113`):</strong> atinge 39,29 milhões de brasileiros (19,44%), sendo a principal forma de déficit direto no país.</li>
         </ul>
       </div>
     </section>
@@ -260,8 +159,8 @@
       <div class="card">
         <div class="controls">
           <div>
-            <h2>Ranking das 27 UFs por Esgotamento Adequado vs. Precário</h2>
-            <p class="card-desc" style="margin:0">Filtre por região ou ordene pelo maior déficit sanitário</p>
+            <h2>Ranking das 27 UFs: Cobertura por Rede vs. Adequação Sanitária</h2>
+            <p class="card-desc" style="margin:0">Denominador: população residente de cada UF em domicílios particulares permanentes ocupados</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <select id="uf-region-filter">
@@ -273,9 +172,9 @@
               <option value="sul">Sul (3 UFs)</option>
             </select>
             <select id="uf-sort">
-              <option value="adequado_desc">Maior % Adequado</option>
-              <option value="adequado_asc">Menor % Adequado</option>
-              <option value="precario_desc">Maior % Precário + Sem Banheiro</option>
+              <option value="adeq_desc">Maior % Adequação Sanitária</option>
+              <option value="rede_desc">Maior % Cobertura por Rede</option>
+              <option value="def_desc">Maior % Déficit Direto</option>
             </select>
           </div>
         </div>
@@ -285,11 +184,11 @@
               <tr>
                 <th>UF</th>
                 <th>Região</th>
-                <th class="num">Adequado</th>
-                <th class="num">Semiadequado</th>
-                <th class="num">Precário</th>
-                <th class="num">Sem Banheiro</th>
-                <th style="min-width:170px;">Distribuição Visual</th>
+                <th class="num">Denominador</th>
+                <th class="num">Cobertura Rede</th>
+                <th class="num">Adequação Sanitária</th>
+                <th class="num">Déficit Direto</th>
+                <th style="min-width:170px;">Rede + Fossa vs. Déficit</th>
               </tr>
             </thead>
             <tbody id="uf-table-body"></tbody>
@@ -302,27 +201,26 @@
       <div class="card">
         <div class="controls">
           <div>
-            <h2>Desigualdade no Acesso por Cor ou Raça</h2>
-            <p class="card-desc" style="margin:0">Percentual de moradores com esgotamento adequado segundo recorte regional</p>
+            <h2>Desigualdade por Cor ou Raça (Rede vs. Adequação Sanitária)</h2>
+            <p class="card-desc" style="margin:0">Denominador nacional: 202.075.856 moradores com cor ou raça declarada (exclui 7.164 sem declaração)</p>
           </div>
           <select id="raca-region-select">
-            <option value="brasil">Brasil (Total Declarado)</option>
-            <option value="norte">Norte</option>
-            <option value="nordeste">Nordeste</option>
-            <option value="centro_oeste">Centro-Oeste</option>
-            <option value="sudeste">Sudeste</option>
-            <option value="sul">Sul</option>
+            <option value="brasil">Brasil (202.075.856)</option>
+            <option value="norte">Norte (17.272.503)</option>
+            <option value="nordeste">Nordeste (54.485.051)</option>
+            <option value="centro_oeste">Centro-Oeste (16.187.949)</option>
+            <option value="sudeste">Sudeste (84.350.021)</option>
+            <option value="sul">Sul (29.780.332)</option>
           </select>
         </div>
         <div id="raca-bars"></div>
       </div>
 
       <div class="card">
-        <h3>Destaques Críticos da Desigualdade Racial</h3>
+        <h3>Destaques e Limites Metodológicos</h3>
         <ul class="insights">
-          <li><strong>População Indígena é a mais vulnerável do país:</strong> no Brasil apenas 18,74% têm esgotamento adequado. No Norte, esse índice cai para 5,52% (com 66,01% em condições precárias e 20,88% sem banheiro nem sanitário).</li>
-          <li><strong>Diferença entre Brancos e Pretos/Pardos no Brasil:</strong> 70,91% dos moradores brancos têm coleta adequada contra 63,20% dos pretos e 54,67% dos pardos.</li>
-          <li><strong>Nota metodológica (Silver → Gold):</strong> no Censo 2022, 7.164 moradores aparecem no total oficial sem declaração de cor/raça, explicando a diferença exata e auditada entre <span class="mono">esgotamento_por_uf</span> (202.083.020) e <span class="mono">esgotamento_por_cor_raca</span> (202.075.856).</li>
+          <li><strong>População Indígena (n = 1.218.936 no Brasil):</strong> apenas 18,74% têm cobertura por rede e 29,92% atingem adequação sanitária (70,08% em déficit direto). No Norte, apenas 5,52% têm rede e 20,88% não têm banheiro nem sanitário.</li>
+          <li><strong>Escopo do dado:</strong> a tabela 9397 do IBGE não contém variáveis de <strong>renda</strong> nem de <strong>localização (urbano/rural)</strong>. Portanto, o painel descreve a desigualdade medida por região/UF e cor ou raça, sem medir o efeito de renda ou localização.</li>
         </ul>
       </div>
     </section>
@@ -330,27 +228,27 @@
     <section id="tab-banheiros" class="tab-panel">
       <div class="card">
         <h2>Existência e Número de Banheiros Exclusivos por Região (%)</h2>
-        <p class="card-desc">Fonte: <span class="mono">saneamento.gold.banheiros_por_regiao</span></p>
+        <p class="card-desc">Fonte: <span class="mono">saneamento.gold.banheiros_por_regiao</span> · Denominador: 202.083.020 moradores</p>
         <div class="legend">
-          <span><i class="dot" style="background:var(--banh-1)"></i>1 banheiro exclusivo</span>
-          <span><i class="dot" style="background:var(--adequado)"></i>2+ banheiros exclusivos</span>
+          <span><i class="dot" style="background:var(--fossa)"></i>1 banheiro exclusivo</span>
+          <span><i class="dot" style="background:var(--rede)"></i>2+ banheiros exclusivos</span>
           <span><i class="dot" style="background:var(--precario)"></i>Uso comum / sanitário-buraco / sem banheiro</span>
         </div>
         <div id="banheiros-bars"></div>
       </div>
 
       <div class="card">
-        <h3>Principais Conclusões para Tomada de Decisão</h3>
+        <h3>Resumo para Decisão e Evoluções Futuras</h3>
         <ul class="insights">
-          <li><strong>Sanitário/buraco no terreno ainda é relevante no Norte:</strong> 5,86% dos moradores do Norte (1.011.341 pessoas) possuem apenas sanitário ou buraco para dejeções, contra 0,04% no Sudeste e 0,07% no Sul.</li>
-          <li><strong>Concentração de 2+ banheiros:</strong> no Centro-Oeste (43,94%) e Sudeste (38,51%) há maior presença de 2 ou mais banheiros exclusivos, contra 27,25% no Norte e 29,23% no Nordeste.</li>
-          <li><strong>Priorização de saneamento básico:</strong> Maranhão (16,55% adequado), Amapá (10,95%), Rondônia (13,29%), Piauí (18,26%) e Pará (18,60%) concentram os maiores gargalos proporcionais, enquanto o Nordeste concentra 868.505 dos 1.182.349 brasileiros sem banheiro nem sanitário (73,5% do déficit nacional).</li>
+          <li><strong>Santa Catarina e Amapá ilustram a diferença entre os indicadores:</strong> SC sobe da 9ª posição em rede (53,54%) para a 4ª em adequação sanitária (89,20%); o AP passa de 10,95% em rede para 47,08% em adequação.</li>
+          <li><strong>Maiores déficits diretos:</strong> Rondônia (60,64%), Maranhão (59,02%), Pará (55,01%), Piauí (53,54%) e Acre (53,41%).</li>
+          <li><strong>Análises futuras sugeridas:</strong> cruzar estes indicadores com tabelas censitárias de <em>renda domiciliar</em> e <em>situação urbano/rural</em> para decompor os fatores estruturais do déficit.</li>
         </ul>
       </div>
     </section>
 
     <footer>
-      <span>Dados: IBGE Censo 2022 · Tabela 9397 · Processado em Databricks Lakehouse (Bronze / Silver / Gold)</span>
+      <span>Dados: IBGE Censo 2022 · Tabela 9397 · Databricks Lakehouse (Landing Imutável / Silver / Gold Validada)</span>
       <a href="https://github.com/Victorpvss/lakehouse-esgotamento-como-os-moradores-brasileiros-descartam-esgoto">Ver repositório no GitHub</a>
     </footer>
   </div>
@@ -358,93 +256,93 @@
   <script>
     const REGION_LABELS = { norte: 'Norte', nordeste: 'Nordeste', sudeste: 'Sudeste', sul: 'Sul', centro_oeste: 'Centro-Oeste' };
     const REGIONAL_DATA = [
-      { regiao: 'sudeste', label: 'Sudeste', Adequado: 86.11, Semiadequado: 4.62, 'Precário': 9.23, 'Sem banheiro': 0.04, total: 84353495 },
-      { regiao: 'sul', label: 'Sul', Adequado: 62.89, Semiadequado: 20.97, 'Precário': 16.11, 'Sem banheiro': 0.03, total: 29781074 },
-      { regiao: 'centro_oeste', label: 'Centro-Oeste', Adequado: 52.97, Semiadequado: 20.41, 'Precário': 26.40, 'Sem banheiro': 0.22, total: 16188367 },
-      { regiao: 'nordeste', label: 'Nordeste', Adequado: 41.19, Semiadequado: 16.92, 'Precário': 40.30, 'Sem banheiro': 1.59, total: 54487152 },
-      { regiao: 'norte', label: 'Norte', Adequado: 22.80, Semiadequado: 23.54, 'Precário': 52.32, 'Sem banheiro': 1.34, total: 17272932 }
+      { label: 'Sudeste', rede: 86.11, fossa: 4.62, prec: 9.23, semb: 0.04, adeq: 90.73, total: 84353495 },
+      { label: 'Sul', rede: 62.89, fossa: 20.97, prec: 16.11, semb: 0.03, adeq: 83.85, total: 29781074 },
+      { label: 'Centro-Oeste', rede: 52.97, fossa: 20.41, prec: 26.40, semb: 0.22, adeq: 73.38, total: 16188367 },
+      { label: 'Nordeste', rede: 41.19, fossa: 16.92, prec: 40.30, semb: 1.59, adeq: 58.11, total: 54487152 },
+      { label: 'Norte', rede: 22.80, fossa: 23.54, prec: 52.32, semb: 1.34, adeq: 46.34, total: 17272932 }
     ];
     const TIPOS_BRASIL = [
-      { nome: 'Rede geral ou pluvial', moradores: 117776427, pct: 58.28, color: 'var(--adequado)' },
-      { nome: 'Fossa rudimentar ou buraco', moradores: 39291581, pct: 19.44, color: 'var(--precario)' },
-      { nome: 'Fossa séptica não ligada à rede', moradores: 26726877, pct: 13.23, color: 'var(--semiadequado)' },
-      { nome: 'Fossa séptica ligada à rede', moradores: 8549395, pct: 4.23, color: 'var(--banh-1)' },
-      { nome: 'Rio, lago, córrego ou mar', moradores: 4072681, pct: 2.02, color: 'var(--precario)' },
-      { nome: 'Vala', moradores: 2980178, pct: 1.47, color: 'var(--precario)' },
-      { nome: 'Outra forma', moradores: 1503532, pct: 0.74, color: 'var(--precario)' },
+      { nome: 'Rede geral ou pluvial (Rede)', moradores: 117776427, pct: 58.28, color: 'var(--rede)' },
+      { nome: 'Fossa rudimentar ou buraco (Precário)', moradores: 39291581, pct: 19.44, color: 'var(--precario)' },
+      { nome: 'Fossa séptica não ligada à rede (Adequado Fossa)', moradores: 26726877, pct: 13.23, color: 'var(--fossa)' },
+      { nome: 'Fossa séptica ligada à rede (Rede)', moradores: 8549395, pct: 4.23, color: 'var(--rede)' },
+      { nome: 'Rio, lago, córrego ou mar (Precário)', moradores: 4072681, pct: 2.02, color: 'var(--precario)' },
+      { nome: 'Vala (Precário)', moradores: 2980178, pct: 1.47, color: 'var(--precario)' },
+      { nome: 'Outra forma (Precário)', moradores: 1503532, pct: 0.74, color: 'var(--precario)' },
       { nome: 'Não tinham banheiro nem sanitário', moradores: 1182349, pct: 0.59, color: 'var(--sem-banheiro)' }
     ];
     const UFS_DATA = [
-      { uf: 'São Paulo', regiao: 'sudeste', adeq: 90.77, semi: 3.69, prec: 5.53, semb: 0.01 },
-      { uf: 'Distrito Federal', regiao: 'centro_oeste', adeq: 84.72, semi: 9.38, prec: 5.90, semb: 0.01 },
-      { uf: 'Rio de Janeiro', regiao: 'sudeste', adeq: 83.78, semi: 6.81, prec: 9.38, semb: 0.01 },
-      { uf: 'Minas Gerais', regiao: 'sudeste', adeq: 80.11, semi: 4.22, prec: 15.51, semb: 0.15 },
-      { uf: 'Espírito Santo', regiao: 'sudeste', adeq: 74.20, semi: 8.26, prec: 17.52, semb: 0.02 },
-      { uf: 'Paraná', regiao: 'sul', adeq: 69.58, semi: 10.30, prec: 20.09, semb: 0.03 },
-      { uf: 'Rio Grande do Sul', regiao: 'sul', adeq: 62.37, semi: 21.92, prec: 15.67, semb: 0.05 },
-      { uf: 'Sergipe', regiao: 'nordeste', adeq: 53.63, semi: 12.79, prec: 33.27, semb: 0.30 },
-      { uf: 'Santa Catarina', regiao: 'sul', adeq: 53.55, semi: 35.65, prec: 10.78, semb: 0.03 },
-      { uf: 'Pernambuco', regiao: 'nordeste', adeq: 52.27, semi: 13.24, prec: 33.43, semb: 1.07 },
-      { uf: 'Goiás', regiao: 'centro_oeste', adeq: 52.23, semi: 21.54, prec: 26.18, semb: 0.06 },
-      { uf: 'Bahia', regiao: 'nordeste', adeq: 52.19, semi: 9.70, prec: 36.83, semb: 1.29 },
-      { uf: 'Mato Grosso do Sul', regiao: 'centro_oeste', adeq: 48.99, semi: 23.45, prec: 27.49, semb: 0.07 },
-      { uf: 'Paraíba', regiao: 'nordeste', adeq: 47.68, semi: 16.53, prec: 35.07, semb: 0.72 },
-      { uf: 'Roraima', regiao: 'norte', adeq: 42.13, semi: 27.42, prec: 26.74, semb: 3.72 },
-      { uf: 'Ceará', regiao: 'nordeste', adeq: 40.09, semi: 20.01, prec: 38.83, semb: 1.07 },
-      { uf: 'Acre', regiao: 'norte', adeq: 34.04, semi: 12.55, prec: 49.59, semb: 3.82 },
-      { uf: 'Alagoas', regiao: 'nordeste', adeq: 33.12, semi: 15.33, prec: 50.55, semb: 1.01 },
-      { uf: 'Mato Grosso', regiao: 'centro_oeste', adeq: 33.03, semi: 24.41, prec: 41.77, semb: 0.80 },
-      { uf: 'Rio Grande do Norte', regiao: 'nordeste', adeq: 31.53, semi: 27.80, prec: 40.44, semb: 0.24 },
-      { uf: 'Amazonas', regiao: 'norte', adeq: 29.89, semi: 16.71, prec: 51.25, semb: 2.14 },
-      { uf: 'Tocantins', regiao: 'norte', adeq: 28.44, semi: 21.69, prec: 48.04, semb: 1.83 },
-      { uf: 'Pará', regiao: 'norte', adeq: 18.60, semi: 26.39, prec: 54.29, semb: 0.72 },
-      { uf: 'Piauí', regiao: 'nordeste', adeq: 18.26, semi: 28.21, prec: 48.51, semb: 5.03 },
-      { uf: 'Maranhão', regiao: 'nordeste', adeq: 16.55, semi: 24.44, prec: 55.21, semb: 3.80 },
-      { uf: 'Rondônia', regiao: 'norte', adeq: 13.29, semi: 26.07, prec: 60.43, semb: 0.21 },
-      { uf: 'Amapá', regiao: 'norte', adeq: 10.95, semi: 36.13, prec: 52.44, semb: 0.49 }
+      { uf: 'São Paulo', regiao: 'sudeste', denom: 44117616, rede: 90.77, adeq: 94.46, def: 5.54 },
+      { uf: 'Distrito Federal', regiao: 'centro_oeste', denom: 2792811, rede: 84.72, adeq: 94.09, def: 5.91 },
+      { uf: 'Rio de Janeiro', regiao: 'sudeste', denom: 15991284, rede: 83.78, adeq: 90.59, def: 9.41 },
+      { uf: 'Santa Catarina', regiao: 'sul', denom: 7573632, rede: 53.54, adeq: 89.20, def: 10.80 },
+      { uf: 'Minas Gerais', regiao: 'sudeste', denom: 20436535, rede: 80.11, adeq: 84.33, def: 15.67 },
+      { uf: 'Rio Grande do Sul', regiao: 'sul', denom: 10816723, rede: 62.37, adeq: 84.29, def: 15.71 },
+      { uf: 'Espírito Santo', regiao: 'sudeste', denom: 3808060, rede: 74.20, adeq: 82.46, def: 17.54 },
+      { uf: 'Paraná', regiao: 'sul', denom: 11390719, rede: 69.59, adeq: 79.89, def: 20.11 },
+      { uf: 'Goiás', regiao: 'centro_oeste', denom: 7022513, rede: 52.23, adeq: 73.77, def: 26.23 },
+      { uf: 'Mato Grosso do Sul', regiao: 'centro_oeste', denom: 2737054, rede: 48.99, adeq: 72.44, def: 27.56 },
+      { uf: 'Roraima', regiao: 'norte', denom: 622859, rede: 42.13, adeq: 69.55, def: 30.45 },
+      { uf: 'Sergipe', regiao: 'nordeste', denom: 2201997, rede: 53.63, adeq: 66.42, def: 33.58 },
+      { uf: 'Pernambuco', regiao: 'nordeste', denom: 9018330, rede: 52.27, adeq: 65.51, def: 34.49 },
+      { uf: 'Paraíba', regiao: 'nordeste', denom: 3959587, rede: 47.69, adeq: 64.22, def: 35.78 },
+      { uf: 'Bahia', regiao: 'nordeste', denom: 14103181, rede: 52.18, adeq: 61.88, def: 38.12 },
+      { uf: 'Ceará', regiao: 'nordeste', denom: 8771496, rede: 40.09, adeq: 60.10, def: 39.90 },
+      { uf: 'Rio Grande do Norte', regiao: 'nordeste', denom: 3291201, rede: 31.53, adeq: 59.33, def: 40.67 },
+      { uf: 'Mato Grosso', regiao: 'centro_oeste', denom: 3635989, rede: 33.02, adeq: 57.43, def: 42.57 },
+      { uf: 'Tocantins', regiao: 'norte', denom: 1506137, rede: 28.44, adeq: 50.13, def: 49.87 },
+      { uf: 'Alagoas', regiao: 'nordeste', denom: 3117345, rede: 33.12, adeq: 48.45, def: 51.55 },
+      { uf: 'Amapá', regiao: 'norte', denom: 729353, rede: 10.95, adeq: 47.08, def: 52.92 },
+      { uf: 'Amazonas', regiao: 'norte', denom: 3929369, rede: 29.89, adeq: 46.60, def: 53.40 },
+      { uf: 'Acre', regiao: 'norte', denom: 824448, rede: 34.04, adeq: 46.59, def: 53.41 },
+      { uf: 'Piauí', regiao: 'nordeste', denom: 3263283, rede: 18.26, adeq: 46.46, def: 53.54 },
+      { uf: 'Pará', regiao: 'norte', denom: 8088090, rede: 18.60, adeq: 44.99, def: 55.01 },
+      { uf: 'Maranhão', regiao: 'nordeste', denom: 6760732, rede: 16.54, adeq: 40.98, def: 59.02 },
+      { uf: 'Rondônia', regiao: 'norte', denom: 1572676, rede: 13.29, adeq: 39.36, def: 60.64 }
     ];
     const RACA_DATA = {
       brasil: [
-        { nome: 'Amarela', adeq: 85.14, semi: 7.45, prec: 7.30, semb: 0.11 },
-        { nome: 'Branca', adeq: 70.91, semi: 12.63, prec: 16.28, semb: 0.18 },
-        { nome: 'Preta', adeq: 63.20, semi: 11.57, prec: 24.61, semb: 0.62 },
-        { nome: 'Parda', adeq: 54.67, semi: 14.21, prec: 30.31, semb: 0.81 },
-        { nome: 'Indígena', adeq: 18.74, semi: 11.18, prec: 55.54, semb: 14.54 }
+        { nome: 'Amarela', denom: 845845, rede: 85.14, adeq: 91.79, def: 8.21 },
+        { nome: 'Branca', denom: 87880356, rede: 70.91, adeq: 83.54, def: 16.46 },
+        { nome: 'Preta', denom: 20517410, rede: 63.20, adeq: 74.99, def: 25.01 },
+        { nome: 'Parda', denom: 91613309, rede: 54.67, adeq: 68.88, def: 31.12 },
+        { nome: 'Indígena', denom: 1218936, rede: 18.74, adeq: 29.92, def: 70.08 }
       ],
       norte: [
-        { nome: 'Amarela', adeq: 35.94, semi: 25.38, prec: 38.27, semb: 0.41 },
-        { nome: 'Branca', adeq: 28.99, semi: 25.38, prec: 45.20, semb: 0.44 },
-        { nome: 'Preta', adeq: 22.81, semi: 24.57, prec: 51.81, semb: 0.81 },
-        { nome: 'Parda', adeq: 21.65, semi: 23.57, prec: 53.99, semb: 0.79 },
-        { nome: 'Indígena', adeq: 5.52, semi: 7.58, prec: 66.01, semb: 20.88 }
+        { nome: 'Amarela', denom: 29285, rede: 35.94, adeq: 61.32, def: 38.68 },
+        { nome: 'Branca', denom: 3585344, rede: 28.99, adeq: 54.37, def: 45.64 },
+        { nome: 'Preta', denom: 1521965, rede: 22.81, adeq: 47.38, def: 52.62 },
+        { nome: 'Parda', denom: 11600399, rede: 21.65, adeq: 45.22, def: 54.78 },
+        { nome: 'Indígena', denom: 535510, rede: 5.52, adeq: 13.10, def: 86.89 }
       ],
       nordeste: [
-        { nome: 'Amarela', adeq: 49.71, semi: 16.07, prec: 33.09, semb: 1.12 },
-        { nome: 'Branca', adeq: 46.62, semi: 16.88, prec: 35.58, semb: 0.91 },
-        { nome: 'Preta', adeq: 45.45, semi: 15.39, prec: 37.64, semb: 1.52 },
-        { nome: 'Parda', adeq: 37.96, semi: 17.28, prec: 42.91, semb: 1.84 },
-        { nome: 'Indígena', adeq: 25.49, semi: 16.37, prec: 49.43, semb: 8.70 }
+        { nome: 'Amarela', denom: 68289, rede: 49.71, adeq: 65.78, def: 34.21 },
+        { nome: 'Branca', denom: 14536457, rede: 46.62, adeq: 63.50, def: 36.49 },
+        { nome: 'Preta', denom: 7099058, rede: 45.45, adeq: 60.84, def: 39.16 },
+        { nome: 'Parda', denom: 32455090, rede: 37.96, adeq: 55.24, def: 44.75 },
+        { nome: 'Indígena', denom: 326157, rede: 25.49, adeq: 41.86, def: 58.13 }
       ],
       centro_oeste: [
-        { nome: 'Amarela', adeq: 68.74, semi: 15.72, prec: 15.53, semb: 0.01 },
-        { nome: 'Branca', adeq: 58.74, semi: 18.70, prec: 22.54, semb: 0.02 },
-        { nome: 'Preta', adeq: 51.83, semi: 21.41, prec: 26.64, semb: 0.13 },
-        { nome: 'Parda', adeq: 49.74, semi: 21.65, prec: 28.57, semb: 0.04 },
-        { nome: 'Indígena', adeq: 14.15, semi: 11.91, prec: 56.84, semb: 17.10 }
+        { nome: 'Amarela', denom: 59843, rede: 68.74, adeq: 84.46, def: 15.54 },
+        { nome: 'Branca', denom: 6007091, rede: 58.74, adeq: 77.44, def: 22.56 },
+        { nome: 'Preta', denom: 1475511, rede: 51.83, adeq: 73.24, def: 26.77 },
+        { nome: 'Parda', denom: 8477839, rede: 49.74, adeq: 71.39, def: 28.61 },
+        { nome: 'Indígena', denom: 167665, rede: 14.15, adeq: 26.06, def: 73.94 }
       ],
       sudeste: [
-        { nome: 'Amarela', adeq: 93.79, semi: 3.42, prec: 2.77, semb: 0.01 },
-        { nome: 'Branca', adeq: 88.72, semi: 4.33, prec: 6.94, semb: 0.01 },
-        { nome: 'Preta', adeq: 84.99, semi: 4.36, prec: 10.59, semb: 0.05 },
-        { nome: 'Parda', adeq: 83.00, semi: 5.07, prec: 11.87, semb: 0.07 },
-        { nome: 'Indígena', adeq: 65.98, semi: 8.32, prec: 21.62, semb: 4.07 }
+        { nome: 'Amarela', denom: 568364, rede: 93.79, adeq: 97.21, def: 2.78 },
+        { nome: 'Branca', denom: 42123328, rede: 88.72, adeq: 93.05, def: 6.95 },
+        { nome: 'Preta', denom: 8929035, rede: 84.99, adeq: 89.35, def: 10.64 },
+        { nome: 'Parda', denom: 32620250, rede: 83.00, adeq: 88.07, def: 11.94 },
+        { nome: 'Indígena', denom: 109044, rede: 65.98, adeq: 74.30, def: 25.69 }
       ],
       sul: [
-        { nome: 'Amarela', adeq: 84.50, semi: 7.50, prec: 7.99, semb: 0.01 },
-        { nome: 'Preta', adeq: 69.61, semi: 16.68, prec: 13.66, semb: 0.05 },
-        { nome: 'Branca', adeq: 62.89, semi: 22.14, prec: 14.95, semb: 0.02 },
-        { nome: 'Parda', adeq: 61.39, semi: 18.34, prec: 20.23, semb: 0.03 },
-        { nome: 'Indígena', adeq: 24.83, semi: 16.48, prec: 53.96, semb: 4.73 }
+        { nome: 'Amarela', denom: 120064, rede: 84.50, adeq: 92.00, def: 8.00 },
+        { nome: 'Preta', denom: 1491841, rede: 69.61, adeq: 86.29, def: 13.71 },
+        { nome: 'Branca', denom: 21628136, rede: 62.89, adeq: 85.03, def: 14.97 },
+        { nome: 'Parda', denom: 6459731, rede: 61.39, adeq: 79.73, def: 20.26 },
+        { nome: 'Indígena', denom: 80560, rede: 24.83, adeq: 41.31, def: 58.69 }
       ]
     };
     const BANHEIROS_DATA = [
@@ -461,14 +359,14 @@
       document.getElementById('regional-bars').innerHTML = REGIONAL_DATA.map(d => `
         <div class="bar-row">
           <div class="bar-head">
-            <strong>${d.label} <span style="font-weight:400;color:var(--muted)">(${(d.total / 1e6).toFixed(1)}M)</span></strong>
-            <span class="mono">${d.Adequado.toFixed(1)}% adeq. · ${d['Precário'].toFixed(1)}% prec.</span>
+            <strong>${d.label} <span style="font-weight:400;color:var(--muted)">(n=${fmt(d.total)})</span></strong>
+            <span class="mono">Rede: ${d.rede.toFixed(1)}% · Adeq.: ${d.adeq.toFixed(1)}%</span>
           </div>
           <div class="stack">
-            <div style="width:${d.Adequado}%;background:var(--adequado)" title="Adequado: ${d.Adequado}%"></div>
-            <div style="width:${d.Semiadequado}%;background:var(--semiadequado)" title="Semiadequado: ${d.Semiadequado}%"></div>
-            <div style="width:${d['Precário']}%;background:var(--precario)" title="Precário: ${d['Precário']}%"></div>
-            <div style="width:${d['Sem banheiro']}%;background:var(--sem-banheiro)" title="Sem banheiro: ${d['Sem banheiro']}%"></div>
+            <div style="width:${d.rede}%;background:var(--rede)" title="Rede: ${d.rede}%"></div>
+            <div style="width:${d.fossa}%;background:var(--fossa)" title="Fossa séptica s/ rede: ${d.fossa}%"></div>
+            <div style="width:${d.prec}%;background:var(--precario)" title="Precário: ${d.prec}%"></div>
+            <div style="width:${d.semb}%;background:var(--sem-banheiro)" title="Sem banheiro: ${d.semb}%"></div>
           </div>
         </div>
       `).join('');
@@ -493,46 +391,48 @@
       const sortMode = document.getElementById('uf-sort').value;
       let rows = UFS_DATA.filter(r => regFilter === 'todas' || r.regiao === regFilter);
       rows = [...rows].sort((a, b) => {
-        if (sortMode === 'adequado_desc') return b.adeq - a.adeq;
-        if (sortMode === 'adequado_asc') return a.adeq - b.adeq;
-        return (b.prec + b.semb) - (a.prec + a.semb);
+        if (sortMode === 'adeq_desc') return b.adeq - a.adeq;
+        if (sortMode === 'rede_desc') return b.rede - a.rede;
+        return b.def - a.def;
       });
-      document.getElementById('uf-table-body').innerHTML = rows.map(r => `
+      document.getElementById('uf-table-body').innerHTML = rows.map(r => {
+        const fossa = Math.max(0, +(r.adeq - r.rede).toFixed(2));
+        return `
         <tr>
           <td><strong>${r.uf}</strong></td>
           <td style="color:var(--muted)">${REGION_LABELS[r.regiao]}</td>
-          <td class="num c-adeq">${r.adeq.toFixed(2)}%</td>
-          <td class="num c-semi">${r.semi.toFixed(2)}%</td>
-          <td class="num c-prec">${r.prec.toFixed(2)}%</td>
-          <td class="num">${r.semb.toFixed(2)}%</td>
+          <td class="num">${fmt(r.denom)}</td>
+          <td class="num c-rede">${r.rede.toFixed(2)}%</td>
+          <td class="num c-fossa"><strong>${r.adeq.toFixed(2)}%</strong></td>
+          <td class="num c-prec">${r.def.toFixed(2)}%</td>
           <td>
             <div class="stack stack-sm">
-              <div style="width:${r.adeq}%;background:var(--adequado)"></div>
-              <div style="width:${r.semi}%;background:var(--semiadequado)"></div>
-              <div style="width:${r.prec}%;background:var(--precario)"></div>
-              <div style="width:${r.semb}%;background:var(--sem-banheiro)"></div>
+              <div style="width:${r.rede}%;background:var(--rede)"></div>
+              <div style="width:${fossa}%;background:var(--fossa)"></div>
+              <div style="width:${r.def}%;background:var(--precario)"></div>
             </div>
           </td>
         </tr>
-      `).join('');
+      `}).join('');
     }
 
     function renderRacaBars() {
       const reg = document.getElementById('raca-region-select').value;
-      document.getElementById('raca-bars').innerHTML = RACA_DATA[reg].map(r => `
+      document.getElementById('raca-bars').innerHTML = RACA_DATA[reg].map(r => {
+        const fossa = Math.max(0, +(r.adeq - r.rede).toFixed(2));
+        return `
         <div class="bar-row">
           <div class="bar-head">
-            <strong>${r.nome}</strong>
-            <span class="mono">Adequado: <strong>${r.adeq.toFixed(2)}%</strong> · Precário: ${r.prec.toFixed(2)}% · Sem banheiro: ${r.semb.toFixed(2)}%</span>
+            <strong>${r.nome} <span style="font-weight:400;color:var(--muted)">(n=${fmt(r.denom)})</span></strong>
+            <span class="mono">Rede: <strong>${r.rede.toFixed(2)}%</strong> · Adeq.: <strong>${r.adeq.toFixed(2)}%</strong> · Déficit: ${r.def.toFixed(2)}%</span>
           </div>
           <div class="stack">
-            <div style="width:${r.adeq}%;background:var(--adequado)"></div>
-            <div style="width:${r.semi}%;background:var(--semiadequado)"></div>
-            <div style="width:${r.prec}%;background:var(--precario)"></div>
-            <div style="width:${r.semb}%;background:var(--sem-banheiro)"></div>
+            <div style="width:${r.rede}%;background:var(--rede)" title="Rede: ${r.rede}%"></div>
+            <div style="width:${fossa}%;background:var(--fossa)" title="Fossa séptica s/ rede: ${fossa}%"></div>
+            <div style="width:${r.def}%;background:var(--precario)" title="Déficit direto: ${r.def}%"></div>
           </div>
         </div>
-      `).join('');
+      `}).join('');
     }
 
     function renderBanheirosBars() {
@@ -543,8 +443,8 @@
             <span class="mono">1 banheiro: ${b.um.toFixed(1)}% · 2+ banheiros: ${b.doisMais.toFixed(1)}% · Precário/Comum: ${b.precarioUso.toFixed(2)}%</span>
           </div>
           <div class="stack">
-            <div style="width:${b.um}%;background:var(--banh-1)"></div>
-            <div style="width:${b.doisMais}%;background:var(--adequado)"></div>
+            <div style="width:${b.um}%;background:var(--fossa)"></div>
+            <div style="width:${b.doisMais}%;background:var(--rede)"></div>
             <div style="width:${b.precarioUso}%;background:var(--precario)"></div>
           </div>
         </div>

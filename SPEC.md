@@ -59,12 +59,13 @@
 
 | Camada | Artefato / Tabela | Grão | Responsabilidade & Garantia |
 | :--- | :--- | :--- | :--- |
-| **Landing** | `/Volumes/saneamento/bronze/landing/esgotamento/{regiao}/ano={ano}/dados.json` | 1 arquivo JSON por `(regiao, ano)` | Resposta bruta da API byte a byte + controle separado em `_controle/` com `modificacao` (`/periodos`) e contagem esperada. |
-| **Bronze** | `saneamento.bronze.{regiao}_raw` (ex.: `norte_raw`, `sudeste_raw`...) | 1 linha por variável da resposta JSON (2 linhas por arquivo: var `382` e `1000382`) | **Fidelidade e auditoria.** Auto Loader (`cloudFiles`, `availableNow=True`) com `_ingested_at`, `_source_file`, `_rescued_data`. Rodar 2x = 0 linhas novas. |
-| **Silver** | `saneamento.silver.moradores_esgotamento` | 1 linha por `(ano, uf_id, banheiro_id, esgotamento_id, idade_id, cor_raca_id)` | **Contrato, limpeza, escopo e versão.** Schema explícito, `COMMENT` por coluna, pivot das variáveis `382` e `1000382`, flag `eh_categoria_folha`, `MERGE` idempotente com `modificacao_ibge` e Change Data Feed ligado. |
-| **Gold 1** | `saneamento.gold.esgotamento_por_uf` | 1 linha por `(ano, regiao, uf_id, uf_nome, esgotamento_id)` (`banheiro_eh_folha AND esgotamento_eh_folha AND cor_raca_id = '95251'`) | **Resposta de negócio 1:** Distribuição oficial de todos os moradores e percentual por tipo de esgotamento e classe (`Adequado` vs. `Precário/Inexistente`) por UF e Região. |
-| **Gold 2** | `saneamento.gold.esgotamento_por_cor_raca` | 1 linha por `(ano, regiao, cor_raca_id, esgotamento_grupo)` (`banheiro_eh_folha AND esgotamento_eh_folha AND cor_raca_eh_folha`) | **Resposta de negócio 2:** Acesso ao saneamento adequado vs. precário por cor ou raça declarada (`Branca`, `Preta`, `Amarela`, `Parda`, `Indígena`) e região. |
-| **Gold 3 (Opcional)** | `saneamento.gold.banheiros_por_regiao` | 1 linha por `(ano, regiao, banheiro_id)` (`banheiro_eh_folha AND esgotamento_eh_folha AND cor_raca_id = '95251'`) | **Resposta complementar:** Existência e número de banheiros exclusivos por região. |
+| **Landing** | `/Volumes/saneamento/bronze/landing/esgotamento/{regiao}/ano={ano}/versao={mod_iso}_{sha8}/dados.json` | 1 arquivo JSON imutável por `(regiao, ano, versão, hash)` | Resposta bruta da API byte a byte com versionamento imutável no caminho (evita sobrescrita ignorada pelo Auto Loader). |
+| **Bronze** | `saneamento.bronze.{regiao}_raw` (ex.: `norte_raw`, `sudeste_raw`...) | 1 linha por variável da resposta JSON (2 linhas por lote: var `382` e `1000382`) | **Fidelidade e auditoria.** Auto Loader (`cloudFiles`, `availableNow=True`) com `modificacao_ibge`, `_lote_versao`, `_ingested_at`, `_source_file`, `_rescued_data`. Rodar 2x = 0 linhas novas. |
+| **Silver** | `saneamento.silver.moradores_esgotamento` | 1 linha por `(ano, uf_id, banheiro_id, esgotamento_id, idade_id, cor_raca_id)` | **Contrato, limpeza, dois indicadores e versão.** Schema explícito, `COMMENT`, separação entre `cobertura_rede` e `adequacao_sanitaria`, `MERGE` idempotente lendo `modificacao_ibge` direto da Bronze. |
+| **Gold 1** | `saneamento.gold.esgotamento_por_uf` | 1 linha por `(ano, regiao, uf_id, esgotamento_id)` (`cor_raca_id = '95251'`) | Distribuição detalhada por tipo de esgotamento e UF, validada em staging antes da publicação. |
+| **Gold 2** | `saneamento.gold.indicadores_por_uf` | 1 linha por `(ano, regiao, uf_id, uf_nome)` (`cor_raca_id = '95251'`) | Comparativo direto por UF entre **Cobertura por Rede** (`72110+72111`) e **Adequação Sanitária** (`72110+72111+72112`). |
+| **Gold 3** | `saneamento.gold.esgotamento_por_cor_raca` | 1 linha por `(ano, regiao, cor_raca_id, cobertura_rede, adequacao_sanitaria)` | Acesso pelos dois indicadores por cor ou raça declarada (denominador explícito). |
+| **Gold 4** | `saneamento.gold.banheiros_por_regiao` | 1 linha por `(ano, regiao, banheiro_id)` (`cor_raca_id = '95251'`) | Existência e número de banheiros exclusivos por região. |
 
 ---
 

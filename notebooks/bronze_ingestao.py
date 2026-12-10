@@ -1,16 +1,16 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # Bronze — Ingestão Parametrizada (API IBGE · Agregado 9397)
+# MAGIC # Bronze — Ingestão Parametrizada com Landing Imutável (API IBGE · 9397)
 # MAGIC
-# MAGIC Extrai a fatia regional da tabela **9397** (Censo Demográfico 2022 — Moradores por banheiro e tipo de esgotamento sanitário, segundo cor ou raça) para o volume `landing` e carrega na tabela Bronze via **Auto Loader (`cloudFiles`)** com `trigger(availableNow=True)`.
+# MAGIC Extrai a fatia regional da tabela **9397** (Censo Demográfico 2022) para arquivos **imutáveis** por versão e hash (`versao=YYYY-MM-DD_<sha8>/dados.json`) no volume `landing`, e carrega na Bronze via **Auto Loader (`cloudFiles`)** com `trigger(availableNow=True)`.
 # MAGIC
-# MAGIC Todos os caminhos (landing, checkpoint, schema e tabela destino) são derivados exclusivamente do parâmetro `regiao` e `ano`.
+# MAGIC A data de revisão (`modificacao_ibge`) e o identificador do lote (`_lote_versao`) são extraídos diretamente do caminho do arquivo ingerido (`_metadata.file_path`), evitando dessincronização entre a Bronze e arquivos de controle externos.
 
 # COMMAND ----------
 
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 import requests
 from pyspark.sql import functions as F
@@ -43,11 +43,9 @@ BASE_API = "https://servicodados.ibge.gov.br/api/v3/agregados/9397"
 # Classificações selecionadas: 458 (banheiros: 9), 11558 (esgotamento: 10), 86 (cor/raça: 6)
 QTD_COMBINACOES_POR_UF = 9 * 10 * 6
 QTD_VARIAVEIS = 2
+ESPERADO_SERIES = CFG["qtd_ufs"] * QTD_COMBINACOES_POR_UF * QTD_VARIAVEIS
 
 LANDING_DIR = f"/Volumes/{CATALOGO}/bronze/landing/esgotamento/{REGIAO}/ano={ANO}"
-DADOS_PATH = f"{LANDING_DIR}/dados.json"
-CONTROLE_DIR = f"/Volumes/{CATALOGO}/bronze/landing/esgotamento/_controle"
-CONTROLE_PATH = f"{CONTROLE_DIR}/{REGIAO}_ano={ANO}.json"
 CHECKPOINT_DIR = f"/Volumes/{CATALOGO}/bronze/checkpoints/esgotamento/{REGIAO}"
 SCHEMA_DIR = f"{CHECKPOINT_DIR}/_schema"
 TABELA_BRONZE = f"{CATALOGO}.bronze.{REGIAO}_raw"
@@ -74,34 +72,23 @@ spark.sql(f"CREATE VOLUME IF NOT EXISTS {CATALOGO}.bronze.checkpoints")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Parte 1 · Extração para a Landing e Conferência contra a API
+# MAGIC ## Parte 1 · Extração Imutável (Versão + Hash) e Conferência contra a API
 
 # COMMAND ----------
 
 def consultar_modificacao_periodo(ano: int) -> str:
-    """Consulta /periodos da tabela 9397 e retorna a data de modificação oficial do IBGE."""
+    """Consulta /periodos da tabela 9397 e retorna a data de modificação no formato YYYY-MM-DD."""
     resp = requests.get(f"{BASE_API}/periodos", timeout=30)
     resp.raise_for_status()
     periodos = resp.json()
     for p in periodos:
         if str(p.get("id")) == str(ano):
-            return p["modificacao"]
+            return datetime.strptime(p["modificacao"], "%d/%m/%Y").strftime("%Y-%m-%d")
     raise ValueError(f"Ano {ano} não disponível no endpoint /periodos: {periodos}")
 
 
-def extrair_regiao_para_landing() -> dict:
-    """Baixa o JSON bruto da fatia regional, valida a contagem esperada e salva na landing."""
-    modificacao = consultar_modificacao_periodo(ANO)
-    url = (
-        f"{BASE_API}/periodos/{ANO}/variaveis/382|1000382"
-        f"?localidades=N3[N2[{CFG['codigo_n2']}]]"
-        f"&classificacao=458[all]|11558[all]|86[all]"
-    )
-    resp = requests.get(url, timeout=60)
-    resp.raise_for_status()
-    raw_text = resp.text
-    payload = resp.json()
-
+def contar_e_validar_payload(payload: list) -> int:
+    """Valida quantidade de variáveis e séries recebidas no payload JSON do IBGE."""
     if len(payload) != QTD_VARIAVEIS:
         raise ValueError(f"Esperadas {QTD_VARIAVEIS} variáveis, API retornou {len(payload)}")
 
@@ -110,57 +97,65 @@ def extrair_regiao_para_landing() -> dict:
         for var in payload
         for res in var.get("resultados", [])
     )
-    esperado_series = CFG["qtd_ufs"] * QTD_COMBINACOES_POR_UF * QTD_VARIAVEIS
-    if total_series != esperado_series:
+    if total_series != ESPERADO_SERIES:
         raise ValueError(
-            f"Divergência na extração de {REGIAO}: esperado {esperado_series} séries, "
+            f"Divergência na extração de {REGIAO}: esperado {ESPERADO_SERIES} séries, "
             f"recebido {total_series}"
         )
+    return total_series
 
-    Path(LANDING_DIR).mkdir(parents=True, exist_ok=True)
-    Path(CONTROLE_DIR).mkdir(parents=True, exist_ok=True)
 
-    novo_hash = hashlib.sha256(raw_text.encode("utf-8")).hexdigest()
-    dados_file = Path(DADOS_PATH)
-    hash_atual = (
-        hashlib.sha256(dados_file.read_bytes()).hexdigest()
-        if dados_file.exists()
-        else None
+def extrair_regiao_para_landing() -> dict:
+    """Baixa o JSON bruto e grava arquivo imutável em versao=<mod_iso>_<sha8>/dados.json."""
+    mod_iso = consultar_modificacao_periodo(ANO)
+    url = (
+        f"{BASE_API}/periodos/{ANO}/variaveis/382|1000382"
+        f"?localidades=N3[N2[{CFG['codigo_n2']}]]"
+        f"&classificacao=458[all]|11558[all]|86[all]"
     )
+    resp = requests.get(url, timeout=60)
+    resp.raise_for_status()
+    raw_text = resp.text
+    total_series = contar_e_validar_payload(resp.json())
 
-    if novo_hash != hash_atual:
-        dados_file.write_text(raw_text, encoding="utf-8")
-        acao_arquivo = "gravado"
+    sha256_full = hashlib.sha256(raw_text.encode("utf-8")).hexdigest()
+    lote_versao = f"{mod_iso}_{sha256_full[:8]}"
+    lote_dir = Path(LANDING_DIR) / f"versao={lote_versao}"
+    dados_file = lote_dir / "dados.json"
+
+    if dados_file.exists():
+        acao_arquivo = "inalterado (lote imutável já existe)"
     else:
-        acao_arquivo = "inalterado"
-
-    controle = {
-        "regiao": REGIAO,
-        "codigo_n2": CFG["codigo_n2"],
-        "ano": ANO,
-        "modificacao_ibge": modificacao,
-        "qtd_ufs_esperada": CFG["qtd_ufs"],
-        "total_series_api": total_series,
-        "sha256": novo_hash,
-        "extraido_em_utc": datetime.now(timezone.utc).isoformat(),
-    }
-    Path(CONTROLE_PATH).write_text(json.dumps(controle, ensure_ascii=False, indent=2), encoding="utf-8")
+        lote_dir.mkdir(parents=True, exist_ok=True)
+        dados_file.write_text(raw_text, encoding="utf-8")
+        acao_arquivo = "gravado novo lote imutável"
 
     print(
-        f"API OK ({REGIAO}): modificacao={modificacao} | "
-        f"series={total_series}/{esperado_series} | arquivo={acao_arquivo}"
+        f"API OK ({REGIAO}): versao={lote_versao} | "
+        f"series={total_series}/{ESPERADO_SERIES} | arquivo={acao_arquivo}"
     )
-    return controle
+    return {"lote_versao": lote_versao, "total_series": total_series}
 
 
-if EXTRAIR:
-    extrair_regiao_para_landing()
-else:
-    if not Path(DADOS_PATH).exists() or not Path(CONTROLE_PATH).exists():
+def obter_lote_mais_recente_landing() -> dict:
+    """Localiza o lote imutável mais recente na landing quando extrair=nao."""
+    base = Path(LANDING_DIR)
+    lotes = sorted(base.glob("versao=*/dados.json")) if base.exists() else []
+    if not lotes:
         raise FileNotFoundError(
-            f"extrair=nao, mas arquivos não existem em {LANDING_DIR} ou {CONTROLE_PATH}"
+            f"extrair=nao, mas nenhum lote imutável (versao=*/dados.json) existe em {LANDING_DIR}"
         )
-    print(f"Extração pulada (extrair=nao). Usando landing existente em {LANDING_DIR}")
+    ultimo = lotes[-1]
+    lote_versao = ultimo.parent.name.replace("versao=", "", 1)
+    payload = json.loads(ultimo.read_text(encoding="utf-8"))
+    total_series = contar_e_validar_payload(payload)
+    print(f"Extração pulada (extrair=nao). Lote mais recente na landing: {lote_versao} ({total_series} séries)")
+    return {"lote_versao": lote_versao, "total_series": total_series}
+
+
+lote_info = extrair_regiao_para_landing() if EXTRAIR else obter_lote_mais_recente_landing()
+LOTE_ATUAL = lote_info["lote_versao"]
+SERIES_ESPERADAS_LOTE = lote_info["total_series"]
 
 # COMMAND ----------
 
@@ -178,6 +173,7 @@ linhas_antes = (
 df_stream = (
     spark.readStream.format("cloudFiles")
     .option("cloudFiles.format", "json")
+    .option("pathGlobFilter", "dados.json")
     .option("multiLine", "true")
     .option("cloudFiles.inferColumnTypes", "true")
     .option(
@@ -189,8 +185,13 @@ df_stream = (
     .load(LANDING_DIR)
     .withColumn("regiao", F.lit(REGIAO))
     .withColumn("ano", F.lit(ANO))
-    .withColumn("_ingested_at", F.current_timestamp())
     .withColumn("_source_file", F.col("_metadata.file_path"))
+    .withColumn("_lote_versao", F.regexp_extract(F.col("_metadata.file_path"), r"versao=([^/]+)/", 1))
+    .withColumn(
+        "modificacao_ibge",
+        F.to_date(F.regexp_extract(F.col("_metadata.file_path"), r"versao=([0-9]{4}-[0-9]{2}-[0-9]{2})_", 1), "yyyy-MM-dd"),
+    )
+    .withColumn("_ingested_at", F.current_timestamp())
 )
 
 query = (
@@ -211,30 +212,34 @@ print(f"  total na tabela: {linhas_depois} linhas")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Parte 3 · Conferência Bronze vs. Controle da API
+# MAGIC ## Parte 3 · Conferência do Lote Atual na Bronze vs. API
 
 # COMMAND ----------
-
-controle_lido = json.loads(Path(CONTROLE_PATH).read_text(encoding="utf-8"))
 
 df_conf = spark.sql(f"""
     SELECT
       '{REGIAO}' AS regiao,
-      count(*) AS linhas_bronze,
+      '{LOTE_ATUAL}' AS lote_versao,
+      count(*) AS linhas_lote,
       count_if(_rescued_data IS NOT NULL) AS linhas_rescued,
-      sum(aggregate(resultados, 0, (acc, r) -> acc + size(r.series))) AS series_na_bronze
+      count_if(modificacao_ibge IS NULL) AS linhas_sem_versao,
+      sum(aggregate(resultados, 0, (acc, r) -> acc + size(r.series))) AS series_no_lote
     FROM {TABELA_BRONZE}
+    WHERE _lote_versao = '{LOTE_ATUAL}'
 """)
 row = df_conf.collect()[0]
 
-print(f"Conferência ({REGIAO}):")
-print(f"  linhas_bronze    = {row['linhas_bronze']} (esperado: {QTD_VARIAVEIS})")
-print(f"  linhas_rescued   = {row['linhas_rescued']} (esperado: 0)")
-print(f"  series_na_bronze = {row['series_na_bronze']} | series_api = {controle_lido['total_series_api']}")
+print(f"Conferência ({REGIAO} · lote={LOTE_ATUAL}):")
+print(f"  linhas_lote       = {row['linhas_lote']} (esperado: {QTD_VARIAVEIS})")
+print(f"  linhas_rescued    = {row['linhas_rescued']} (esperado: 0)")
+print(f"  linhas_sem_versao = {row['linhas_sem_versao']} (esperado: 0)")
+print(f"  series_no_lote    = {row['series_no_lote']} | esperado = {SERIES_ESPERADAS_LOTE}")
 
-if row["linhas_rescued"] != 0:
-    raise ValueError(f"Existem {row['linhas_rescued']} linhas com _rescued_data em {TABELA_BRONZE}")
-if row["series_na_bronze"] != controle_lido["total_series_api"]:
+if row["linhas_lote"] != QTD_VARIAVEIS:
+    raise ValueError(f"Lote {LOTE_ATUAL} não encontrado completo em {TABELA_BRONZE}: linhas={row['linhas_lote']}")
+if row["linhas_rescued"] != 0 or row["linhas_sem_versao"] != 0:
+    raise ValueError(f"Falha de auditoria em {TABELA_BRONZE}: rescued={row['linhas_rescued']}, sem_versao={row['linhas_sem_versao']}")
+if row["series_no_lote"] != SERIES_ESPERADAS_LOTE:
     raise ValueError(
-        f"Divergência Bronze vs API: bronze={row['series_na_bronze']} != api={controle_lido['total_series_api']}"
+        f"Divergência Bronze vs API no lote {LOTE_ATUAL}: bronze={row['series_no_lote']} != api={SERIES_ESPERADAS_LOTE}"
     )

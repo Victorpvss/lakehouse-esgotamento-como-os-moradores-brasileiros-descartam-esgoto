@@ -1,35 +1,38 @@
 # Databricks notebook source
 # MAGIC %md
-# MAGIC # Silver — Contrato, Data Quality e MERGE Idempotente
+# MAGIC # Silver — Contrato, Indicadores Separados, Data Quality e MERGE Idempotente
 # MAGIC
 # MAGIC Consolida os dados da Bronze (`saneamento.bronze.<regiao>_raw`) na tabela única **`saneamento.silver.moradores_esgotamento`**:
-# MAGIC - **Grão:** 1 linha = 1 combinação única `(ano, uf_id, banheiro_id, esgotamento_id, idade_id, cor_raca_id)`
-# MAGIC - **Escopo:** Mantém folhas + totais/subtotais da API marcados com `eh_categoria_folha` (a Gold filtra o escopo analítico para evitar dupla contagem)
-# MAGIC - **Versão (`MERGE`):** `modificacao_ibge` (de `/periodos`). Reexecução sem revisão do IBGE altera **0 linhas**.
+# MAGIC - **Versão acoplada ao lote da Bronze:** lê `modificacao_ibge` e `_lote_versao` diretamente da tabela Bronze, eliminando dependência de arquivos de controle separados.
+# MAGIC - **Dois indicadores explícitos:** separa **Cobertura por Rede** (`72110`, `72111`) de **Adequação Sanitária** (que inclui fossa séptica não ligada à rede `72112`).
+# MAGIC - **Grão:** 1 linha = 1 combinação única `(ano, uf_id, banheiro_id, esgotamento_id, idade_id, cor_raca_id)`.
 
 # COMMAND ----------
 
-import json
-from pathlib import Path
 from pyspark.sql import Window, functions as F
 
 # COMMAND ----------
 
-REGIOES_VALIDAS = ["norte", "nordeste", "sudeste", "sul", "centro_oeste"]
+QTD_UFS_REGIAO = {
+    "norte": 7,
+    "nordeste": 9,
+    "sudeste": 4,
+    "sul": 3,
+    "centro_oeste": 4,
+}
 
-dbutils.widgets.dropdown("regiao", "sudeste", REGIOES_VALIDAS, "Região")
+dbutils.widgets.dropdown("regiao", "sudeste", list(QTD_UFS_REGIAO.keys()), "Região")
 dbutils.widgets.text("ano", "2022", "Ano")
 
 REGIAO = dbutils.widgets.get("regiao").strip().lower()
 ANO = int(dbutils.widgets.get("ano").strip())
 
-if REGIAO not in REGIOES_VALIDAS:
-    raise ValueError(f"Região inválida: '{REGIAO}'. Esperado: {REGIOES_VALIDAS}")
+if REGIAO not in QTD_UFS_REGIAO:
+    raise ValueError(f"Região inválida: '{REGIAO}'. Esperado: {list(QTD_UFS_REGIAO.keys())}")
 
 CATALOGO = "saneamento"
 TABELA_BRONZE = f"{CATALOGO}.bronze.{REGIAO}_raw"
 TABELA_SILVER = f"{CATALOGO}.silver.moradores_esgotamento"
-CONTROLE_PATH = f"/Volumes/{CATALOGO}/bronze/landing/esgotamento/_controle/{REGIAO}_ano={ANO}.json"
 
 FOLHAS_BANHEIRO = ["12033", "12034", "12035", "12036", "72118", "72119", "12046"]
 FOLHAS_ESGOTAMENTO = ["72110", "72111", "72112", "72113", "92858", "72114", "72115", "92861"]
@@ -56,7 +59,10 @@ CREATE TABLE IF NOT EXISTS {TABELA_SILVER} (
   esgotamento_id STRING NOT NULL COMMENT 'Código da categoria da classificação 11558 (tipo de esgotamento sanitário)',
   esgotamento_nome STRING NOT NULL COMMENT 'Descrição do tipo de esgotamento sanitário',
   esgotamento_eh_folha BOOLEAN NOT NULL COMMENT 'True para categorias folha (exclui Total 46292 e subtotal 46290)',
-  esgotamento_adequacao STRING NOT NULL COMMENT 'Grupo analítico: Adequado, Semiadequado, Precário, Sem banheiro ou Agregado',
+  cobertura_rede STRING NOT NULL COMMENT 'Indicador 1 (Rede): Ligado à rede (72110, 72111), Não ligado à rede, Sem banheiro ou Agregado',
+  adequacao_sanitaria STRING NOT NULL COMMENT 'Indicador 2 (Adequação): Adequado (Rede), Adequado (Fossa séptica 72112), Precário, Sem banheiro ou Agregado',
+  eh_ligado_rede BOOLEAN NOT NULL COMMENT 'True quando ligado à rede geral/pluvial ou fossa ligada à rede (72110, 72111)',
+  eh_adequado_sanitario BOOLEAN NOT NULL COMMENT 'True quando ligado à rede ou fossa séptica não ligada à rede (72110, 72111, 72112)',
   idade_id STRING NOT NULL COMMENT 'Código da categoria da classificação 58 (grupo de idade; 95253 = Total)',
   idade_nome STRING NOT NULL COMMENT 'Descrição do grupo de idade',
   cor_raca_id STRING NOT NULL COMMENT 'Código da categoria da classificação 86 (cor ou raça)',
@@ -66,7 +72,8 @@ CREATE TABLE IF NOT EXISTS {TABELA_SILVER} (
   pct_total_uf DOUBLE NOT NULL COMMENT 'Percentual do total geral da UF (variável 1000382). Valor "-" convertido para 0.0',
   eh_valor_traco BOOLEAN NOT NULL COMMENT 'True quando a API retornou "-" (célula sem ocorrência/zerada)',
   eh_categoria_folha BOOLEAN NOT NULL COMMENT 'True quando banheiro, esgotamento e cor_raca são todos categorias folha',
-  modificacao_ibge DATE NOT NULL COMMENT 'Data de modificação oficial da tabela 9397 em /periodos (controle de versão no MERGE)',
+  modificacao_ibge DATE NOT NULL COMMENT 'Data de modificação oficial da tabela 9397 lida da Bronze (controle de versão no MERGE)',
+  _lote_versao STRING NOT NULL COMMENT 'Identificador imutável do lote na landing (<mod_iso>_<sha8>)',
   atualizado_em TIMESTAMP NOT NULL COMMENT 'Timestamp UTC do processamento na Silver',
   CONSTRAINT moradores_esgotamento_pk PRIMARY KEY (ano, uf_id, banheiro_id, esgotamento_id, idade_id, cor_raca_id)
 )
@@ -77,12 +84,9 @@ COMMENT 'Moradores em domicílios particulares permanentes ocupados por banheiro
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Parte 1 · Grão: Explodir `resultados` e `series` e Pivotar Variáveis (`382` e `1000382`)
+# MAGIC ## Parte 1 · Grão: Explodir `resultados` e `series` mantendo o lote da Bronze
 
 # COMMAND ----------
-
-controle = json.loads(Path(CONTROLE_PATH).read_text(encoding="utf-8"))
-modificacao_ibge_str = controle["modificacao_ibge"]
 
 df_bronze = spark.table(TABELA_BRONZE).where(F.col("ano") == ANO)
 
@@ -91,13 +95,14 @@ df_explodido = (
     .select(
         F.col("ano"),
         F.col("regiao"),
+        F.col("modificacao_ibge"),
+        F.col("_lote_versao"),
+        F.col("_ingested_at"),
         F.col("id").alias("variavel_id"),
         F.explode("resultados").alias("res"),
     )
     .select(
-        F.col("ano"),
-        F.col("regiao"),
-        F.col("variavel_id"),
+        "ano", "regiao", "modificacao_ibge", "_lote_versao", "_ingested_at", "variavel_id",
         F.expr("map_keys(filter(res.classificacoes, c -> c.id = '458')[0].categoria)[0]").alias("banheiro_id"),
         F.expr("map_values(filter(res.classificacoes, c -> c.id = '458')[0].categoria)[0]").alias("banheiro_nome"),
         F.expr("map_keys(filter(res.classificacoes, c -> c.id = '11558')[0].categoria)[0]").alias("esgotamento_id"),
@@ -109,7 +114,7 @@ df_explodido = (
         F.explode("res.series").alias("ser"),
     )
     .select(
-        "ano", "regiao", "variavel_id",
+        "ano", "regiao", "modificacao_ibge", "_lote_versao", "_ingested_at", "variavel_id",
         "banheiro_id", "banheiro_nome",
         "esgotamento_id", "esgotamento_nome",
         "idade_id", "idade_nome",
@@ -120,27 +125,44 @@ df_explodido = (
     )
 )
 
-chaves_combinacao = [
-    "ano", "regiao", "uf_id", "uf_nome",
+# Pivot sempre dentro do mesmo lote (_lote_versao, modificacao_ibge) para nunca misturar variáveis de lotes distintos
+chaves_lote = [
+    "ano", "regiao", "modificacao_ibge", "_lote_versao",
+    "uf_id", "uf_nome",
     "banheiro_id", "banheiro_nome",
     "esgotamento_id", "esgotamento_nome",
     "idade_id", "idade_nome",
     "cor_raca_id", "cor_raca_nome",
 ]
 
-df_pivot = (
+df_pivot_por_lote = (
     df_explodido
-    .groupBy(*chaves_combinacao)
+    .groupBy(*chaves_lote)
     .agg(
         F.max(F.when(F.col("variavel_id") == "382", F.col("valor_bruto"))).alias("moradores_raw"),
         F.max(F.when(F.col("variavel_id") == "1000382", F.col("valor_bruto"))).alias("pct_raw"),
+        F.max("_ingested_at").alias("_ingested_at"),
     )
+)
+
+# Seleciona a revisão mais nova por chave natural antes das regras de Data Quality e do MERGE
+pk_cols = ["ano", "uf_id", "banheiro_id", "esgotamento_id", "idade_id", "cor_raca_id"]
+janela_mais_nova = Window.partitionBy(*pk_cols).orderBy(
+    F.col("modificacao_ibge").desc(),
+    F.col("_ingested_at").desc(),
+    F.col("_lote_versao").desc(),
+)
+df_pivot = (
+    df_pivot_por_lote
+    .withColumn("_ord", F.row_number().over(janela_mais_nova))
+    .where("_ord = 1")
+    .drop("_ord", "_ingested_at")
 )
 
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Parte 2 · Tipagem, Escopo e Contrato de Colunas
+# MAGIC ## Parte 2 · Tipagem, Indicadores Separados e Contrato de Colunas
 
 # COMMAND ----------
 
@@ -149,10 +171,19 @@ df_tipado = (
     .withColumn("banheiro_eh_folha", F.col("banheiro_id").isin(FOLHAS_BANHEIRO))
     .withColumn("esgotamento_eh_folha", F.col("esgotamento_id").isin(FOLHAS_ESGOTAMENTO))
     .withColumn("cor_raca_eh_folha", F.col("cor_raca_id").isin(FOLHAS_COR_RACA))
+    .withColumn("eh_ligado_rede", F.col("esgotamento_id").isin("72110", "72111"))
+    .withColumn("eh_adequado_sanitario", F.col("esgotamento_id").isin("72110", "72111", "72112"))
     .withColumn(
-        "esgotamento_adequacao",
-        F.when(F.col("esgotamento_id").isin("72110", "72111"), F.lit("Adequado"))
-        .when(F.col("esgotamento_id") == "72112", F.lit("Semiadequado"))
+        "cobertura_rede",
+        F.when(F.col("esgotamento_id").isin("72110", "72111"), F.lit("Ligado à rede"))
+        .when(F.col("esgotamento_id").isin("72112", "72113", "92858", "72114", "72115"), F.lit("Não ligado à rede"))
+        .when(F.col("esgotamento_id") == "92861", F.lit("Sem banheiro"))
+        .otherwise(F.lit("Agregado")),
+    )
+    .withColumn(
+        "adequacao_sanitaria",
+        F.when(F.col("esgotamento_id").isin("72110", "72111"), F.lit("Adequado (Rede)"))
+        .when(F.col("esgotamento_id") == "72112", F.lit("Adequado (Fossa séptica)"))
         .when(F.col("esgotamento_id").isin("72113", "92858", "72114", "72115"), F.lit("Precário"))
         .when(F.col("esgotamento_id") == "92861", F.lit("Sem banheiro"))
         .otherwise(F.lit("Agregado")),
@@ -172,7 +203,6 @@ df_tipado = (
         "eh_categoria_folha",
         F.col("banheiro_eh_folha") & F.col("esgotamento_eh_folha") & F.col("cor_raca_eh_folha"),
     )
-    .withColumn("modificacao_ibge", F.to_date(F.lit(modificacao_ibge_str), "dd/MM/yyyy"))
     .withColumn("atualizado_em", F.current_timestamp())
 )
 
@@ -187,7 +217,6 @@ df_silver = df_tipado.select(*colunas_contrato)
 # COMMAND ----------
 
 # Regra 1: Chave composta sem nulos e sem duplicidade
-pk_cols = ["ano", "uf_id", "banheiro_id", "esgotamento_id", "idade_id", "cor_raca_id"]
 cond_nulo_pk = " OR ".join([f"{c} IS NULL" for c in pk_cols])
 violacoes_pk_nula = df_silver.where(cond_nulo_pk).count()
 total_linhas = df_silver.count()
@@ -198,7 +227,7 @@ print(f"[DQ Regra 1] Chave sem nulos e única: nulos={violacoes_pk_nula} | dupli
 if violacoes_pk_nula > 0 or violacoes_duplicidade > 0:
     raise ValueError(f"Falha DQ Regra 1: pk_nula={violacoes_pk_nula}, duplicadas={violacoes_duplicidade}")
 
-# Regra 2: Valores "-" tratados + ausência de valores negativos, nulos pós-cast ou percentuais fora de [0, 100]
+# Regra 2: Valores "-" tratados + ausência de negativos, nulos pós-cast ou percentuais fora de [0, 100]
 qtd_traco = df_silver.where("eh_valor_traco = true").count()
 violacoes_dominio = df_silver.where(
     "moradores IS NULL OR moradores < 0 OR pct_total_uf IS NULL OR pct_total_uf < 0 OR pct_total_uf > 100"
@@ -245,18 +274,11 @@ if violacoes_hierarquia > 0:
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Parte 4 · Deduplicação Defensiva e `MERGE` Idempotente
+# MAGIC ## Parte 4 · `MERGE` Idempotente por Versão (`modificacao_ibge`)
 
 # COMMAND ----------
 
-janela = Window.partitionBy(*pk_cols).orderBy(F.col("modificacao_ibge").desc(), F.col("atualizado_em").desc())
-df_origem = (
-    df_silver
-    .withColumn("_ord", F.row_number().over(janela))
-    .where("_ord = 1")
-    .drop("_ord")
-)
-df_origem.createOrReplaceTempView("origem_silver")
+df_silver.createOrReplaceTempView("origem_silver")
 
 merge_stats = spark.sql(f"""
 MERGE INTO {TABELA_SILVER} AS t
@@ -280,7 +302,7 @@ print(f"MERGE ({REGIAO}) -> {stats_row}")
 # COMMAND ----------
 
 # MAGIC %md
-# MAGIC ## Parte 5 · Conferência Silver vs. Bronze da Região
+# MAGIC ## Parte 5 · Conferência Silver vs. Esperado da Região
 
 # COMMAND ----------
 
@@ -299,7 +321,7 @@ GROUP BY regiao
 display(df_conf_silver)
 
 res_silver = df_conf_silver.collect()[0]
-esperado_linhas = controle["qtd_ufs_esperada"] * 9 * 10 * 6
+esperado_linhas = QTD_UFS_REGIAO[REGIAO] * 9 * 10 * 6
 if res_silver["linhas_na_silver"] != esperado_linhas:
     raise ValueError(
         f"Divergência Silver ({REGIAO}): esperado {esperado_linhas} linhas, obtido {res_silver['linhas_na_silver']}"
