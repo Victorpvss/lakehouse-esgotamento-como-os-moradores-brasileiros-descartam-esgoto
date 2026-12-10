@@ -1,0 +1,8 @@
+# Databricks & local environment
+.databricks/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+scratch/
