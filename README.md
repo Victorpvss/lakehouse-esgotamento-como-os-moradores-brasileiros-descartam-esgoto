@@ -30,6 +30,16 @@ Pipeline completo em arquitetura Medalhão (Landing → Bronze → Silver → Go
 | **Parda** | 91.613.309 | 50.089.078 | 54,67% |
 | **Indígena** | 1.218.936 | 228.388 | 18,74% |
 
+### Visualização e Análise Completa
+
+![Composição por Grande Região](./docs/charts/01_regioes_adequacao.svg)
+
+![Extremos Estaduais](./docs/charts/02_extremos_ufs.svg)
+
+![Desigualdade Racial](./docs/charts/03_desigualdade_cor_raca.svg)
+
+> Veja a interpretação detalhada por tipo de esgotamento, UF, cor/raça e banheiros em [ANALISE.md](./ANALISE.md).
+
 ---
 
 ## 2. Desenho das Camadas (Unity Catalog: `saneamento`)
