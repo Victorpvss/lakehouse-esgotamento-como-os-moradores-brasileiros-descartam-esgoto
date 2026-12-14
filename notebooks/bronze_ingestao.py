@@ -4,7 +4,7 @@
 # MAGIC
 # MAGIC Extrai a fatia regional da tabela **9397** (Censo Demográfico 2022) para arquivos **imutáveis** por versão e hash (`versao=YYYY-MM-DD_<sha8>/dados.json`) no volume `landing`, e carrega na Bronze via **Auto Loader (`cloudFiles`)** com `trigger(availableNow=True)`.
 # MAGIC
-# MAGIC A data de revisão (`modificacao_ibge`) e o identificador do lote (`_lote_versao`) são extraídos diretamente do caminho do arquivo ingerido (`_metadata.file_path`), evitando dessincronização entre a Bronze e arquivos de controle externos.
+# MAGIC A data de revisão (`modificacao_ibge`) e o identificador do lote (`_lote_versao`) são extraídos diretamente do caminho do arquivo ingerido (`_metadata.file_path`).
 
 # COMMAND ----------
 
@@ -62,12 +62,17 @@ print(f"Tabela     -> {TABELA_BRONZE}")
 
 # COMMAND ----------
 
-spark.sql(f"CREATE CATALOG IF NOT EXISTS {CATALOGO}")
-spark.sql(f"CREATE SCHEMA IF NOT EXISTS {CATALOGO}.bronze")
-spark.sql(f"CREATE SCHEMA IF NOT EXISTS {CATALOGO}.silver")
-spark.sql(f"CREATE SCHEMA IF NOT EXISTS {CATALOGO}.gold")
-spark.sql(f"CREATE VOLUME IF NOT EXISTS {CATALOGO}.bronze.landing")
-spark.sql(f"CREATE VOLUME IF NOT EXISTS {CATALOGO}.bronze.checkpoints")
+def garantir_estrutura_uc(catalogo: str) -> None:
+    """Cria catálogo, schemas e volumes da Bronze caso não existam."""
+    spark.sql(f"CREATE CATALOG IF NOT EXISTS {catalogo}")
+    spark.sql(f"CREATE SCHEMA IF NOT EXISTS {catalogo}.bronze")
+    spark.sql(f"CREATE SCHEMA IF NOT EXISTS {catalogo}.silver")
+    spark.sql(f"CREATE SCHEMA IF NOT EXISTS {catalogo}.gold")
+    spark.sql(f"CREATE VOLUME IF NOT EXISTS {catalogo}.bronze.landing")
+    spark.sql(f"CREATE VOLUME IF NOT EXISTS {catalogo}.bronze.checkpoints")
+
+
+garantir_estrutura_uc(CATALOGO)
 
 # COMMAND ----------
 
@@ -80,11 +85,10 @@ def consultar_modificacao_periodo(ano: int) -> str:
     """Consulta /periodos da tabela 9397 e retorna a data de modificação no formato YYYY-MM-DD."""
     resp = requests.get(f"{BASE_API}/periodos", timeout=30)
     resp.raise_for_status()
-    periodos = resp.json()
-    for p in periodos:
+    for p in resp.json():
         if str(p.get("id")) == str(ano):
             return datetime.strptime(p["modificacao"], "%d/%m/%Y").strftime("%Y-%m-%d")
-    raise ValueError(f"Ano {ano} não disponível no endpoint /periodos: {periodos}")
+    raise ValueError(f"Ano {ano} não disponível no endpoint /periodos")
 
 
 def contar_e_validar_payload(payload: list) -> int:
@@ -164,50 +168,47 @@ SERIES_ESPERADAS_LOTE = lote_info["total_series"]
 
 # COMMAND ----------
 
-linhas_antes = (
-    spark.table(TABELA_BRONZE).count()
-    if spark.catalog.tableExists(TABELA_BRONZE)
-    else 0
-)
+def carregar_bronze_autoloader(landing_dir: str, schema_dir: str, checkpoint_dir: str, tabela_bronze: str) -> None:
+    """Executa ingestão incremental via Auto Loader (availableNow) e exibe contagem da execução."""
+    linhas_antes = spark.table(tabela_bronze).count() if spark.catalog.tableExists(tabela_bronze) else 0
 
-df_stream = (
-    spark.readStream.format("cloudFiles")
-    .option("cloudFiles.format", "json")
-    .option("pathGlobFilter", "dados.json")
-    .option("multiLine", "true")
-    .option("cloudFiles.inferColumnTypes", "true")
-    .option(
-        "cloudFiles.schemaHints",
-        "resultados.element.classificacoes.element.categoria MAP<STRING, STRING>, "
-        "resultados.element.series.element.serie MAP<STRING, STRING>",
+    df_stream = (
+        spark.readStream.format("cloudFiles")
+        .option("cloudFiles.format", "json")
+        .option("pathGlobFilter", "dados.json")
+        .option("multiLine", "true")
+        .option("cloudFiles.inferColumnTypes", "true")
+        .option(
+            "cloudFiles.schemaHints",
+            "resultados.element.classificacoes.element.categoria MAP<STRING, STRING>, "
+            "resultados.element.series.element.serie MAP<STRING, STRING>",
+        )
+        .option("cloudFiles.schemaLocation", schema_dir)
+        .load(landing_dir)
+        .withColumn("regiao", F.lit(REGIAO))
+        .withColumn("ano", F.lit(ANO))
+        .withColumn("_source_file", F.col("_metadata.file_path"))
+        .withColumn("_lote_versao", F.regexp_extract(F.col("_metadata.file_path"), r"versao=([^/]+)/", 1))
+        .withColumn(
+            "modificacao_ibge",
+            F.to_date(F.regexp_extract(F.col("_metadata.file_path"), r"versao=([0-9]{4}-[0-9]{2}-[0-9]{2})_", 1), "yyyy-MM-dd"),
+        )
+        .withColumn("_ingested_at", F.current_timestamp())
     )
-    .option("cloudFiles.schemaLocation", SCHEMA_DIR)
-    .load(LANDING_DIR)
-    .withColumn("regiao", F.lit(REGIAO))
-    .withColumn("ano", F.lit(ANO))
-    .withColumn("_source_file", F.col("_metadata.file_path"))
-    .withColumn("_lote_versao", F.regexp_extract(F.col("_metadata.file_path"), r"versao=([^/]+)/", 1))
-    .withColumn(
-        "modificacao_ibge",
-        F.to_date(F.regexp_extract(F.col("_metadata.file_path"), r"versao=([0-9]{4}-[0-9]{2}-[0-9]{2})_", 1), "yyyy-MM-dd"),
+
+    query = (
+        df_stream.writeStream
+        .option("checkpointLocation", checkpoint_dir)
+        .trigger(availableNow=True)
+        .toTable(tabela_bronze)
     )
-    .withColumn("_ingested_at", F.current_timestamp())
-)
+    query.awaitTermination()
 
-query = (
-    df_stream.writeStream
-    .option("checkpointLocation", CHECKPOINT_DIR)
-    .trigger(availableNow=True)
-    .toTable(TABELA_BRONZE)
-)
-query.awaitTermination()
+    linhas_depois = spark.table(tabela_bronze).count()
+    print(f"{tabela_bronze}\n  nesta execução: {linhas_depois - linhas_antes} linhas\n  total na tabela: {linhas_depois} linhas")
 
-linhas_depois = spark.table(TABELA_BRONZE).count()
-linhas_novas = linhas_depois - linhas_antes
 
-print(f"{TABELA_BRONZE}")
-print(f"  nesta execução: {linhas_novas} linhas")
-print(f"  total na tabela: {linhas_depois} linhas")
+carregar_bronze_autoloader(LANDING_DIR, SCHEMA_DIR, CHECKPOINT_DIR, TABELA_BRONZE)
 
 # COMMAND ----------
 
@@ -216,30 +217,32 @@ print(f"  total na tabela: {linhas_depois} linhas")
 
 # COMMAND ----------
 
-df_conf = spark.sql(f"""
-    SELECT
-      '{REGIAO}' AS regiao,
-      '{LOTE_ATUAL}' AS lote_versao,
-      count(*) AS linhas_lote,
-      count_if(_rescued_data IS NOT NULL) AS linhas_rescued,
-      count_if(modificacao_ibge IS NULL) AS linhas_sem_versao,
-      sum(aggregate(resultados, 0, (acc, r) -> acc + size(r.series))) AS series_no_lote
-    FROM {TABELA_BRONZE}
-    WHERE _lote_versao = '{LOTE_ATUAL}'
-""")
-row = df_conf.collect()[0]
+def conferir_bronze_lote(tabela_bronze: str, regiao: str, lote_atual: str, series_esperadas: int) -> None:
+    """Valida integridade, ausência de _rescued_data e contagem de séries do lote atual na Bronze."""
+    row = spark.sql(f"""
+        SELECT
+          '{regiao}' AS regiao,
+          '{lote_atual}' AS lote_versao,
+          count(*) AS linhas_lote,
+          count_if(_rescued_data IS NOT NULL) AS linhas_rescued,
+          count_if(modificacao_ibge IS NULL) AS linhas_sem_versao,
+          sum(aggregate(resultados, 0, (acc, r) -> acc + size(r.series))) AS series_no_lote
+        FROM {tabela_bronze}
+        WHERE _lote_versao = '{lote_atual}'
+    """).collect()[0]
 
-print(f"Conferência ({REGIAO} · lote={LOTE_ATUAL}):")
-print(f"  linhas_lote       = {row['linhas_lote']} (esperado: {QTD_VARIAVEIS})")
-print(f"  linhas_rescued    = {row['linhas_rescued']} (esperado: 0)")
-print(f"  linhas_sem_versao = {row['linhas_sem_versao']} (esperado: 0)")
-print(f"  series_no_lote    = {row['series_no_lote']} | esperado = {SERIES_ESPERADAS_LOTE}")
-
-if row["linhas_lote"] != QTD_VARIAVEIS:
-    raise ValueError(f"Lote {LOTE_ATUAL} não encontrado completo em {TABELA_BRONZE}: linhas={row['linhas_lote']}")
-if row["linhas_rescued"] != 0 or row["linhas_sem_versao"] != 0:
-    raise ValueError(f"Falha de auditoria em {TABELA_BRONZE}: rescued={row['linhas_rescued']}, sem_versao={row['linhas_sem_versao']}")
-if row["series_no_lote"] != SERIES_ESPERADAS_LOTE:
-    raise ValueError(
-        f"Divergência Bronze vs API no lote {LOTE_ATUAL}: bronze={row['series_no_lote']} != api={SERIES_ESPERADAS_LOTE}"
+    print(
+        f"Conferência ({regiao} · lote={lote_atual}): linhas={row['linhas_lote']}/{QTD_VARIAVEIS} | "
+        f"rescued={row['linhas_rescued']} | sem_versao={row['linhas_sem_versao']} | "
+        f"series={row['series_no_lote']}/{series_esperadas}"
     )
+
+    if row["linhas_lote"] != QTD_VARIAVEIS:
+        raise ValueError(f"Lote {lote_atual} incompleto em {tabela_bronze}: linhas={row['linhas_lote']}")
+    if row["linhas_rescued"] != 0 or row["linhas_sem_versao"] != 0:
+        raise ValueError(f"Falha de auditoria em {tabela_bronze}: rescued={row['linhas_rescued']}, sem_versao={row['linhas_sem_versao']}")
+    if row["series_no_lote"] != series_esperadas:
+        raise ValueError(f"Divergência Bronze vs API ({lote_atual}): {row['series_no_lote']} != {series_esperadas}")
+
+
+conferir_bronze_lote(TABELA_BRONZE, REGIAO, LOTE_ATUAL, SERIES_ESPERADAS_LOTE)
